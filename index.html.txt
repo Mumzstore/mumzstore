@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mumzstore | ممزستور - متجر الأمهات والأطفال</title>
+
+    <!-- Google Fonts: Tajawal (Arabic) + Plus Jakarta Sans & Fredoka (English/Brand) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FBF8F3',
+                        peach: '#FF8A75',
+                        'peach-dark': '#F06E58',
+                        'peach-light': '#FFE8E3',
+                        sage: '#7A9E8E',
+                        'sage-dark': '#5F8474',
+                        'sage-light': '#E5F0EB',
+                        mustard: '#E6B84C',
+                        'mustard-light': '#FCF4DE',
+                        charcoal: '#2D2926',
+                        borderwarm: '#EAE4DC',
+                        muted: '#6E665F',
+                    },
+                    fontFamily: {
+                        arabic: ['Tajawal', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'Tajawal', 'sans-serif'],
+                        brand: ['Fredoka', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #FBF8F3;
+            color: #2D2926;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        html[lang="en"] body {
+            font-family: 'Plus Jakarta Sans', 'Tajawal', sans-serif;
+        }
+        .font-brand {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth refined marketplace card hover */
+        .market-card {
+            background: #FFFFFF;
+            border: 1px solid #EAE4DC;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .market-card:hover {
+            transform: translateY(-3px);
+            border-color: #D9CFC2;
+            box-shadow: 0 14px 28px -10px rgba(45, 41, 38, 0.12);
+        }
+
+        /* Primary tactile CTA */
+        .btn-primary {
+            background-color: #FF8A75;
+            color: #FFFFFF;
+            transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+        }
+        .btn-primary:hover {
+            background-color: #F06E58;
+            box-shadow: 0 6px 14px -4px rgba(255, 138, 117, 0.55);
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* Carousel slide fade */
+        .hero-slide {
+            display: none;
+            animation: slideFade 0.45s ease;
+        }
+        .hero-slide.active { display: block; }
+        @keyframes slideFade {
+            from { opacity: 0.4; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-enter { animation: toastIn 0.22s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-cream text-charcoal selection:bg-peach selection:text-white">
+
+    <!-- ==========================================
+         1. TOP UTILITY & ANNOUNCEMENT BAR
+    =========================================== -->
+    <div class="bg-charcoal text-cream text-xs font-medium relative z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-4 min-w-0 truncate">
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-mustard shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                    <span data-i18n="topShip">شحن مجاني للطلبات فوق 1,000 ج.م</span>
+                </span>
+                <span class="hidden md:inline text-cream/30">|</span>
+                <span class="hidden md:inline-flex items-center gap-1.5 text-cream/85 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-peach shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span data-i18n="topFast">توصيل في نفس اليوم أو اليوم التالي</span>
+                </span>
+                <button onclick="copyPromoCode()" class="hidden lg:inline-flex items-center gap-1.5 bg-cream/10 hover:bg-peach text-mustard-light hover:text-white px-2.5 py-0.5 rounded-full transition-colors font-bold whitespace-nowrap">
+                    <span data-i18n="topCodeLabel">كود خصم 10%:</span>
+                    <span class="font-brand tracking-wide">MUMZ10</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="#footer" class="hidden sm:inline-flex items-center gap-1 text-cream/80 hover:text-white transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span data-i18n="topHelp">المساعدة</span>
+                </a>
+                <span class="hidden sm:inline text-cream/30">|</span>
+                <button onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 bg-cream/15 hover:bg-cream/25 text-white px-2.5 py-1 rounded-full font-bold transition-colors" aria-label="Switch Language">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    <span id="langToggleText" class="font-brand text-[11px] tracking-wide">English</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         2. STICKY TWO-TIER HEADER
+    =========================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-borderwarm shadow-[0_2px_12px_-4px_rgba(45,41,38,0.06)]">
+        <!-- Tier 1: Logo, Wide Smart Search, Account, Wishlist, Cart -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-18 sm:h-20 flex items-center justify-between gap-3 sm:gap-6 py-2.5">
+
+                <!-- Custom Smiling Bag SVG Logo -->
+                <a href="#top" onclick="resetFilters()" class="flex items-center gap-2.5 group shrink-0">
+                    <svg class="w-10 h-10 sm:w-11 sm:h-11 transition-transform group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M35 32C35 16 65 16 65 32" stroke="#2D2926" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M22 30H78L84 82C84.5 86.5 81 90 76.5 90H23.5C19 90 15.5 86.5 16 82L22 30Z" fill="#FF8A75" stroke="#2D2926" stroke-width="4.5" stroke-linejoin="round"/>
+                        <path d="M71 30L76.5 90H78C81.5 90 84.5 86.5 84 82L78 30H71Z" fill="#F07560" stroke="#2D2926" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M30 34C30 20 58 20 58 34" stroke="#FF8A75" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M30 34C30 20 58 20 58 34" stroke="#2D2926" stroke-width="4" stroke-linecap="round"/>
+                        <g transform="rotate(15 62 35)">
+                            <path d="M60 32V42" stroke="#2D2926" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M55 40H69L72 47V60H55V40Z" fill="#7A9E8E" stroke="#2D2926" stroke-width="3.5" stroke-linejoin="round"/>
+                            <circle cx="62" cy="45" r="2" fill="#FBF8F3"/>
+                        </g>
+                        <path d="M44 50C44 47 40 45 37 47.5C34 45 30 47 30 50C30 54.5 37 58.5 37 58.5C37 58.5 44 54.5 44 50Z" fill="#E6B84C" stroke="#2D2926" stroke-width="2.5" stroke-linejoin="round"/>
+                        <circle cx="30" cy="68" r="3" fill="#2D2926"/>
+                        <circle cx="49" cy="68" r="3" fill="#2D2926"/>
+                        <ellipse cx="24" cy="72" rx="4" ry="2.5" fill="#FF6B52" opacity="0.55"/>
+                        <ellipse cx="55" cy="72" rx="4" ry="2.5" fill="#FF6B52" opacity="0.55"/>
+                        <path d="M35 71C37.5 74.5 41.5 74.5 44 71" stroke="#2D2926" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                    <div class="flex flex-col leading-none">
+                        <span class="font-brand font-bold text-xl sm:text-2xl tracking-tight text-charcoal">Mumzstore</span>
+                        <span class="font-arabic font-bold text-xs text-peach mt-0.5" data-i18n="brandTagline">ممزستور</span>
+                    </div>
+                </a>
+
+                <!-- Wide Central Smart Search with Live Dropdown -->
+                <div class="hidden md:block flex-1 max-w-2xl relative" id="searchWrapperDesktop">
+                    <div class="flex items-center bg-cream border border-borderwarm focus-within:border-peach focus-within:bg-white focus-within:ring-2 focus-within:ring-peach/20 rounded-xl px-3.5 py-2.5 transition-all">
+                        <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                        <input id="searchInput" type="text" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="ابحثي عن منتجات، ماركات، أو أقسام (مثل: Chicco، ببرونة، عربة)..." class="bg-transparent outline-none text-sm w-full px-2.5 font-medium placeholder:text-muted/70">
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden text-muted hover:text-charcoal p-0.5" aria-label="Clear search">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                    <!-- Live Suggestions Dropdown -->
+                    <div id="searchDropdown" class="hidden absolute top-full mt-2 inset-x-0 bg-white border border-borderwarm rounded-2xl shadow-xl overflow-hidden z-50"></div>
+                </div>
+
+                <!-- Right Controls: Account, Wishlist, Cart -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <!-- Account -->
+                    <button onclick="showToast(i18n[currentLang].toastAccount)" class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-cream text-charcoal transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span class="hidden lg:inline text-xs font-bold" data-i18n="accountBtn">حسابي</span>
+                    </button>
+
+                    <!-- Wishlist -->
+                    <button onclick="filterWishlist()" class="relative flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl hover:bg-cream text-charcoal transition-colors" aria-label="Wishlist">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                        <span id="wishlistCount" class="font-brand bg-peach text-white text-[10px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center font-bold absolute top-0.5 end-0.5">0</span>
+                    </button>
+
+                    <!-- Cart Button with Live Subtotal -->
+                    <button onclick="toggleCart()" class="btn-primary rounded-xl px-3 sm:px-4 py-2 flex items-center gap-2.5">
+                        <div class="relative">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
+                            <span id="cartCount" class="font-brand bg-charcoal text-white text-[10px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center font-bold absolute -top-2 -end-2">0</span>
+                        </div>
+                        <div class="hidden sm:flex flex-col items-start leading-tight">
+                            <span class="text-[10px] opacity-90 font-semibold" data-i18n="cartBtn">السلة</span>
+                            <span id="headerCartTotal" class="font-brand text-xs font-bold">0 ج.م</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search -->
+            <div class="md:hidden pb-3 relative">
+                <div class="flex items-center bg-cream border border-borderwarm rounded-xl px-3 py-2">
+                    <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input id="searchInputMobile" type="text" autocomplete="off" data-i18n-placeholder="searchPlaceholderMobile" placeholder="ابحثي عن منتجات أو ماركات..." class="bg-transparent outline-none text-sm w-full px-2 font-medium placeholder:text-muted/70">
+                </div>
+                <div id="searchDropdownMobile" class="hidden absolute top-full mt-1 inset-x-0 bg-white border border-borderwarm rounded-xl shadow-xl overflow-hidden z-50"></div>
+            </div>
+        </div>
+
+        <!-- Tier 2: Horizontal Category Navigation Bar -->
+        <nav class="border-t border-borderwarm bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="topCategoryNav" class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2 text-xs sm:text-[13px] font-bold"></div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="top">
+        <!-- ==========================================
+             3. FULL-WIDTH PROMOTIONAL HERO CAROUSEL
+        =========================================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6">
+            <div class="relative rounded-3xl overflow-hidden border border-borderwarm shadow-sm bg-white">
+                <div id="heroCarousel">
+                    <!-- Slide 1 -->
+                    <div class="hero-slide active bg-gradient-to-br from-peach-light via-cream to-mustard-light">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[340px] sm:min-h-[400px]">
+                            <div class="lg:col-span-7 p-8 sm:p-12 lg:p-14 space-y-4 text-center lg:text-start">
+                                <span class="inline-flex items-center gap-1.5 bg-white border border-peach/40 text-peach-dark text-xs font-extrabold px-3.5 py-1 rounded-full">
+                                    <span class="w-2 h-2 rounded-full bg-peach"></span>
+                                    <span data-i18n="slide1Badge">تشكيلة 2026 الجديدة</span>
+                                </span>
+                                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-charcoal leading-[1.18]" data-i18n="slide1Title">
+                                    كل ما تحتاجينه لرحلة الأمومة والطفولة بثقة وأناقة
+                                </h1>
+                                <p class="text-sm sm:text-base text-muted font-medium max-w-xl mx-auto lg:mx-0" data-i18n="slide1Sub">
+                                    أكثر من 500 علامة تجارية أصلية لملابس القطن العضوي، عربات الأطفال، ومستلزمات الرضاعة مع توصيل سريع لباب البيت.
+                                </p>
+                                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                                    <a href="#products" onclick="setCategory('all')" class="btn-primary px-7 py-3 rounded-xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
+                                        <span data-i18n="slide1Cta">تسوقي التشكيلة</span>
+                                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                    </a>
+                                    <a href="#flashDeals" class="bg-white border border-borderwarm hover:border-charcoal px-6 py-3 rounded-xl font-bold text-sm sm:text-base text-charcoal transition-colors" data-i18n="slide1Cta2">
+                                        عروض الفلاش حتى 40%
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-5 hidden lg:flex items-center justify-center p-8">
+                                <svg class="w-72 h-72 drop-shadow-sm" viewBox="0 0 260 260" fill="none">
+                                    <circle cx="130" cy="130" r="110" fill="#FFFFFF" stroke="#EAE4DC" stroke-width="2"/>
+                                    <rect x="64" y="96" width="132" height="106" rx="18" fill="#FF8A75" stroke="#2D2926" stroke-width="4"/>
+                                    <path d="M98 96C98 62 162 62 162 96" stroke="#2D2926" stroke-width="5" stroke-linecap="round"/>
+                                    <rect x="86" y="122" width="38" height="58" rx="12" fill="#FBF8F3" stroke="#2D2926" stroke-width="3.5"/>
+                                    <rect x="136" y="132" width="38" height="48" rx="8" fill="#E6B84C" stroke="#2D2926" stroke-width="3.5"/>
+                                    <circle cx="105" cy="151" r="7" fill="#7A9E8E" stroke="#2D2926" stroke-width="2.5"/>
+                                    <path d="M148 156H162" stroke="#2D2926" stroke-width="3" stroke-linecap="round"/>
+                                    <circle cx="196" cy="70" r="18" fill="#7A9E8E" stroke="#2D2926" stroke-width="3"/>
+                                    <text x="196" y="75" text-anchor="middle" fill="#FFFFFF" font-family="Fredoka" font-weight="700" font-size="13">-25%</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2 -->
+                    <div class="hero-slide bg-gradient-to-br from-sage-light via-cream to-white">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[340px] sm:min-h-[400px]">
+                            <div class="lg:col-span-7 p-8 sm:p-12 lg:p-14 space-y-4 text-center lg:text-start">
+                                <span class="inline-flex items-center gap-1.5 bg-white border border-sage/40 text-sage-dark text-xs font-extrabold px-3.5 py-1 rounded-full">
+                                    <span class="w-2 h-2 rounded-full bg-sage"></span>
+                                    <span data-i18n="slide2Badge">موسم التنقل والسفر</span>
+                                </span>
+                                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-charcoal leading-[1.18]" data-i18n="slide2Title">
+                                    عربات أطفال وكراسي سيارة بأعلى معايير الأمان
+                                </h2>
+                                <p class="text-sm sm:text-base text-muted font-medium max-w-xl mx-auto lg:mx-0" data-i18n="slide2Sub">
+                                    تصاميم خفيفة قابلة للطي بيد واحدة من Chicco و Cybex مع ضمان رسمي وتقسيط مريح.
+                                </p>
+                                <div class="pt-2">
+                                    <a href="#products" onclick="setCategory('strollers')" class="bg-sage hover:bg-sage-dark text-white px-7 py-3 rounded-xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2 transition-colors">
+                                        <span data-i18n="slide2Cta">تصفحي عربات الأطفال</span>
+                                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-5 hidden lg:flex items-center justify-center p-8">
+                                <svg class="w-72 h-72" viewBox="0 0 260 260" fill="none">
+                                    <circle cx="130" cy="130" r="110" fill="#FFFFFF" stroke="#EAE4DC" stroke-width="2"/>
+                                    <path d="M58 84H80L106 168H186L200 116H102" stroke="#2D2926" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M132 116V68H160C181 68 198 85 198 106V116H132Z" fill="#7A9E8E" stroke="#2D2926" stroke-width="4.5" stroke-linejoin="round"/>
+                                    <circle cx="110" cy="186" r="18" fill="#E6B84C" stroke="#2D2926" stroke-width="4.5"/>
+                                    <circle cx="178" cy="186" r="18" fill="#E6B84C" stroke="#2D2926" stroke-width="4.5"/>
+                                    <circle cx="110" cy="186" r="6" fill="#FFFFFF"/>
+                                    <circle cx="178" cy="186" r="6" fill="#FFFFFF"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3 -->
+                    <div class="hero-slide bg-gradient-to-br from-mustard-light via-cream to-peach-light/60">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[340px] sm:min-h-[400px]">
+                            <div class="lg:col-span-7 p-8 sm:p-12 lg:p-14 space-y-4 text-center lg:text-start">
+                                <span class="inline-flex items-center gap-1.5 bg-white border border-mustard/60 text-charcoal text-xs font-extrabold px-3.5 py-1 rounded-full">
+                                    <span class="w-2 h-2 rounded-full bg-mustard"></span>
+                                    <span data-i18n="slide3Badge">تطوير المهارات والذكاء</span>
+                                </span>
+                                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-charcoal leading-[1.18]" data-i18n="slide3Title">
+                                    ألعاب خشبية وتعليمية آمنة لكل مرحلة عمرية
+                                </h2>
+                                <p class="text-sm sm:text-base text-muted font-medium max-w-xl mx-auto lg:mx-0" data-i18n="slide3Sub">
+                                    مكعبات مونتيسوري وألعاب حسية خالية من المواد الضارة تساعد طفلك على التعلم من خلال اللعب.
+                                </p>
+                                <div class="pt-2">
+                                    <a href="#products" onclick="setCategory('toys')" class="btn-primary px-7 py-3 rounded-xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
+                                        <span data-i18n="slide3Cta">اكتشفي الألعاب التعليمية</span>
+                                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-5 hidden lg:flex items-center justify-center p-8">
+                                <svg class="w-72 h-72" viewBox="0 0 260 260" fill="none">
+                                    <circle cx="130" cy="130" r="110" fill="#FFFFFF" stroke="#EAE4DC" stroke-width="2"/>
+                                    <rect x="64" y="132" width="62" height="62" rx="12" fill="#FF8A75" stroke="#2D2926" stroke-width="4.5"/>
+                                    <rect x="134" y="132" width="62" height="62" rx="12" fill="#7A9E8E" stroke="#2D2926" stroke-width="4.5"/>
+                                    <rect x="99" y="62" width="62" height="62" rx="12" fill="#E6B84C" stroke="#2D2926" stroke-width="4.5"/>
+                                    <circle cx="130" cy="93" r="12" fill="#FFFFFF"/>
+                                    <path d="M84 176L95 152L106 176" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <rect x="153" y="151" width="24" height="24" rx="4" fill="#FFFFFF"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carousel Arrows -->
+                <button onclick="prevSlide()" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 start-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-borderwarm shadow-md items-center justify-center text-charcoal transition-all" aria-label="Previous slide">
+                    <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button onclick="nextSlide()" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 end-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-borderwarm shadow-md items-center justify-center text-charcoal transition-all" aria-label="Next slide">
+                    <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+
+                <!-- Pagination Dots -->
+                <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-2" id="carouselDots">
+                    <button onclick="goToSlide(0)" class="w-7 h-2 rounded-full bg-peach transition-all" aria-label="Slide 1"></button>
+                    <button onclick="goToSlide(1)" class="w-2.5 h-2 rounded-full bg-charcoal/25 hover:bg-charcoal/50 transition-all" aria-label="Slide 2"></button>
+                    <button onclick="goToSlide(2)" class="w-2.5 h-2 rounded-full bg-charcoal/25 hover:bg-charcoal/50 transition-all" aria-label="Slide 3"></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. TRUST & VALUE PROPOSITION STRIP
+        =========================================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white border border-borderwarm rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-sage-light text-sage-dark flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-charcoal truncate" data-i18n="vp1Title">علامات أصلية 100%</h3>
+                        <p class="text-[11px] text-muted font-medium truncate" data-i18n="vp1Sub">ضمان الجودة والأمان</p>
+                    </div>
+                </div>
+                <div class="bg-white border border-borderwarm rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-peach-light text-peach-dark flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-charcoal truncate" data-i18n="vp2Title">توصيل سريع</h3>
+                        <p class="text-[11px] text-muted font-medium truncate" data-i18n="vp2Sub">خلال 24 - 48 ساعة</p>
+                    </div>
+                </div>
+                <div class="bg-white border border-borderwarm rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-mustard-light text-charcoal flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-charcoal truncate" data-i18n="vp3Title">استرجاع سهل</h3>
+                        <p class="text-[11px] text-muted font-medium truncate" data-i18n="vp3Sub">خلال 14 يوم مجاناً</p>
+                    </div>
+                </div>
+                <div class="bg-white border border-borderwarm rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-cream text-charcoal flex items-center justify-center shrink-0 border border-borderwarm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-charcoal truncate" data-i18n="vp4Title">أفضل سعر مضمون</h3>
+                        <p class="text-[11px] text-muted font-medium truncate" data-i18n="vp4Sub">عروض وخصومات يومية</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. SHOP BY CATEGORY (8 VISUAL CARDS)
+        =========================================== -->
+        <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <div class="flex items-end justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-charcoal" data-i18n="catSectionTitle">تسوقي حسب القسم</h2>
+                    <p class="text-xs sm:text-sm text-muted font-medium mt-1" data-i18n="catSectionSub">أقسام متكاملة لكل احتياجات الأم والطفل من الولادة</p>
+                </div>
+                <button onclick="setCategory('all')" class="text-xs sm:text-sm font-bold text-peach hover:text-peach-dark inline-flex items-center gap-1">
+                    <span data-i18n="viewAll">عرض الكل</span>
+                    <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+            <div id="categoriesGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ==========================================
+             6. FLASH DEALS WITH LIVE COUNTDOWN TIMER
+        =========================================== -->
+        <section id="flashDeals" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="bg-white border border-borderwarm rounded-3xl p-5 sm:p-7 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-borderwarm">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-peach text-white flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-charcoal" data-i18n="flashTitle">عروض فلاش اليوم</h2>
+                            <p class="text-xs text-muted font-medium" data-i18n="flashSub">خصومات لفترة محدودة حتى نفاد الكمية</p>
+                        </div>
+                    </div>
+
+                    <!-- Live Countdown -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-muted" data-i18n="endsIn">ينتهي خلال:</span>
+                        <div class="flex items-center gap-1 font-brand font-bold text-sm" dir="ltr">
+                            <span id="cdHours" class="bg-charcoal text-white px-2.5 py-1.5 rounded-lg min-w-[36px] text-center">08</span>
+                            <span class="text-charcoal font-black">:</span>
+                            <span id="cdMinutes" class="bg-charcoal text-white px-2.5 py-1.5 rounded-lg min-w-[36px] text-center">42</span>
+                            <span class="text-charcoal font-black">:</span>
+                            <span id="cdSeconds" class="bg-peach text-white px-2.5 py-1.5 rounded-lg min-w-[36px] text-center">15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="flashDealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             7. PROMOTIONAL SPLIT BANNERS
+        =========================================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="rounded-3xl bg-peach-light border border-peach/30 p-7 sm:p-8 flex items-center justify-between gap-4 overflow-hidden">
+                    <div class="space-y-2.5 max-w-xs">
+                        <span class="inline-block bg-white text-peach-dark text-[11px] font-extrabold px-3 py-1 rounded-full" data-i18n="split1Tag">وفر 25%</span>
+                        <h3 class="text-xl sm:text-2xl font-black text-charcoal leading-tight" data-i18n="split1Title">بوكس أساسيات الأم الجديدة</h3>
+                        <p class="text-xs sm:text-sm text-charcoal/75 font-medium" data-i18n="split1Sub">كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد أنيق.</p>
+                        <button onclick="addBundleToCart()" class="btn-primary text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl mt-2" data-i18n="split1Cta">أضيفي البوكس للسلة</button>
+                    </div>
+                    <svg class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 hidden sm:block" viewBox="0 0 120 120" fill="none">
+                        <rect x="20" y="48" width="80" height="52" rx="10" fill="#FFFFFF" stroke="#2D2926" stroke-width="3.5"/>
+                        <rect x="14" y="34" width="92" height="16" rx="5" fill="#E6B84C" stroke="#2D2926" stroke-width="3.5"/>
+                        <rect x="52" y="34" width="16" height="66" fill="#FF8A75" stroke="#2D2926" stroke-width="3"/>
+                        <path d="M60 34C50 34 38 26 38 18C38 12 44 10 49 14C54 18 58 26 60 34Z" fill="#7A9E8E" stroke="#2D2926" stroke-width="3"/>
+                        <path d="M60 34C70 34 82 26 82 18C82 12 76 10 71 14C66 18 62 26 60 34Z" fill="#7A9E8E" stroke="#2D2926" stroke-width="3"/>
+                    </svg>
+                </div>
+
+                <div class="rounded-3xl bg-sage-light border border-sage/30 p-7 sm:p-8 flex items-center justify-between gap-4 overflow-hidden">
+                    <div class="space-y-2.5 max-w-xs">
+                        <span class="inline-block bg-white text-sage-dark text-[11px] font-extrabold px-3 py-1 rounded-full" data-i18n="split2Tag">تعلم ومرح</span>
+                        <h3 class="text-xl sm:text-2xl font-black text-charcoal leading-tight" data-i18n="split2Title">ألعاب تعليمية لكل مرحلة عمرية</h3>
+                        <p class="text-xs sm:text-sm text-charcoal/75 font-medium" data-i18n="split2Sub">اختاري اللعبة المناسبة لتنمية مهارات طفلك الحسية والذهنية.</p>
+                        <button onclick="setCategory('toys')" class="bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl mt-2 transition-colors" data-i18n="split2Cta">تصفحي الألعاب</button>
+                    </div>
+                    <svg class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 hidden sm:block" viewBox="0 0 120 120" fill="none">
+                        <rect x="20" y="60" width="36" height="36" rx="8" fill="#FF8A75" stroke="#2D2926" stroke-width="3.5"/>
+                        <rect x="64" y="60" width="36" height="36" rx="8" fill="#FFFFFF" stroke="#2D2926" stroke-width="3.5"/>
+                        <rect x="42" y="20" width="36" height="36" rx="8" fill="#E6B84C" stroke="#2D2926" stroke-width="3.5"/>
+                        <circle cx="60" cy="38" r="6" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             8. CURATED PRODUCT SHOWCASE (FILTER + SORT)
+        =========================================== -->
+        <section id="products" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-charcoal" id="productsHeading" data-i18n="productsTitle">منتجات مختارة لكِ</h2>
+                    <p class="text-xs sm:text-sm text-muted font-medium mt-1" id="productsCountLabel"></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Filter Tabs -->
+                    <div class="flex items-center gap-1.5 bg-white border border-borderwarm p-1 rounded-xl overflow-x-auto no-scrollbar">
+                        <button onclick="setFilter('all')" data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-charcoal text-white whitespace-nowrap" data-i18n="tabAll">الكل</button>
+                        <button onclick="setFilter('best')" data-filter="best" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-charcoal hover:bg-cream whitespace-nowrap" data-i18n="tabBest">الأكثر مبيعاً</button>
+                        <button onclick="setFilter('new')" data-filter="new" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-charcoal hover:bg-cream whitespace-nowrap" data-i18n="tabNew">وصل حديثاً</button>
+                        <button onclick="setFilter('top')" data-filter="top" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-charcoal hover:bg-cream whitespace-nowrap" data-i18n="tabTop">الأعلى تقييماً</button>
+                    </div>
+
+                    <!-- Sort Select -->
+                    <select id="sortSelect" onchange="renderProducts()" class="bg-white border border-borderwarm rounded-xl px-3.5 py-2 text-xs font-bold text-charcoal outline-none focus:border-peach cursor-pointer">
+                        <option value="featured" data-i18n="sortFeatured">الترتيب: المميز</option>
+                        <option value="priceAsc" data-i18n="sortPriceAsc">السعر: من الأقل للأعلى</option>
+                        <option value="priceDesc" data-i18n="sortPriceDesc">السعر: من الأعلى للأقل</option>
+                        <option value="rating" data-i18n="sortRating">الأعلى تقييماً</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-16 bg-white border border-dashed border-borderwarm rounded-3xl mt-4">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-cream flex items-center justify-center text-muted">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+                <h3 class="text-lg font-black mb-1" data-i18n="emptyTitle">لم نجد منتجات مطابقة</h3>
+                <p class="text-xs text-muted mb-5" data-i18n="emptySub">جربي البحث بكلمة أخرى أو إعادة ضبط الفلاتر</p>
+                <button onclick="resetFilters()" class="btn-primary text-xs font-bold px-6 py-2.5 rounded-xl" data-i18n="emptyBtn">عرض كل المنتجات</button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             9. FEATURED BRANDS STRIP
+        =========================================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white border border-borderwarm rounded-3xl p-6 sm:p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg sm:text-xl font-black text-charcoal" data-i18n="brandsTitle">أشهر العلامات التجارية العالمية</h2>
+                    <span class="text-xs font-bold text-muted" data-i18n="brandsSub">موزع معتمد</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" id="brandsGrid"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================
+         10. COMPREHENSIVE MULTI-COLUMN FOOTER
+    =========================================== -->
+    <footer id="footer" class="bg-charcoal text-cream mt-10 pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Newsletter Top Row -->
+            <div class="bg-cream/5 border border-cream/10 rounded-3xl p-6 sm:p-8 mb-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-1 max-w-lg">
+                    <h3 class="text-xl font-black text-white" data-i18n="newsTitle">اشتركي في نشرة ممزستور البريدية</h3>
+                    <p class="text-xs sm:text-sm text-cream/70" data-i18n="newsSub">احصلي على كوبون خصم 10% على أول طلب وإشعارات العروض الحصرية.</p>
+                </div>
+                <form onsubmit="handleNewsletter(event)" class="flex w-full lg:w-auto gap-2">
+                    <input type="email" required data-i18n-placeholder="newsPlaceholder" placeholder="أدخلي بريدك الإلكتروني..." class="bg-white text-charcoal px-4 py-3 rounded-xl text-sm font-medium outline-none w-full lg:w-72">
+                    <button type="submit" class="btn-primary px-6 py-3 rounded-xl text-sm font-extrabold shrink-0" data-i18n="newsBtn">اشتراك</button>
+                </form>
+            </div>
+
+            <!-- Links Columns -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 pb-12 border-b border-cream/10">
+                <div class="col-span-2 md:col-span-1 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 bg-peach rounded-xl flex items-center justify-center font-brand font-black text-lg text-white">M</div>
+                        <span class="font-brand font-bold text-2xl text-white">Mumzstore</span>
+                    </div>
+                    <p class="text-xs text-cream/70 leading-relaxed" data-i18n="footerAbout">
+                        متجر متخصص في مستلزمات الأمهات والأطفال من أشهر العلامات العالمية الأصلية بأفضل الأسعار وتوصيل سريع في مصر.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-sm text-mustard mb-4" data-i18n="footerCol1">عن ممزستور</h4>
+                    <ul class="space-y-2.5 text-xs text-cream/75 font-medium">
+                        <li><a href="#top" class="hover:text-peach transition-colors" data-i18n="fLinkAbout">من نحن</a></li>
+                        <li><a href="#brandsGrid" class="hover:text-peach transition-colors" data-i18n="fLinkBrands">العلامات التجارية</a></li>
+                        <li><a href="#flashDeals" class="hover:text-peach transition-colors" data-i18n="fLinkDeals">العروض والخصومات</a></li>
+                        <li><a href="#products" class="hover:text-peach transition-colors" data-i18n="fLinkNew">وصل حديثاً</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-sm text-mustard mb-4" data-i18n="footerCol2">خدمة العملاء</h4>
+                    <ul class="space-y-2.5 text-xs text-cream/75 font-medium">
+                        <li><a href="#footer" class="hover:text-peach transition-colors" data-i18n="fLinkShip">سياسة الشحن والتوصيل</a></li>
+                        <li><a href="#footer" class="hover:text-peach transition-colors" data-i18n="fLinkReturn">الاستبدال والاسترجاع</a></li>
+                        <li><a href="#footer" class="hover:text-peach transition-colors" data-i18n="fLinkFaq">الأسئلة الشائعة</a></li>
+                        <li><a href="#footer" class="hover:text-peach transition-colors">support@mumzstore.com</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-sm text-mustard mb-4" data-i18n="footerCol3">الأقسام الشائعة</h4>
+                    <ul class="space-y-2.5 text-xs text-cream/75 font-medium">
+                        <li><button onclick="setCategory('strollers')" class="hover:text-peach transition-colors" data-i18n="catStrollers">عربات ومقاعد</button></li>
+                        <li><button onclick="setCategory('feeding')" class="hover:text-peach transition-colors" data-i18n="catFeeding">الرضاعة والتغذية</button></li>
+                        <li><button onclick="setCategory('toys')" class="hover:text-peach transition-colors" data-i18n="catToys">الألعاب التعليمية</button></li>
+                        <li><button onclick="setCategory('fashion')" class="hover:text-peach transition-colors" data-i18n="catFashion">أزياء الأطفال</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Payment Methods & Copyright -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-cream/60" data-i18n="copyright">© 2026 Mumzstore | ممزستور. جميع الحقوق محفوظة.</p>
+                <div class="flex items-center gap-2 flex-wrap justify-center">
+                    <span class="bg-white/10 border border-white/15 px-3 py-1 rounded-md text-[10px] font-brand font-bold tracking-wider">VISA</span>
+                    <span class="bg-white/10 border border-white/15 px-3 py-1 rounded-md text-[10px] font-brand font-bold tracking-wider">MASTERCARD</span>
+                    <span class="bg-white/10 border border-white/15 px-3 py-1 rounded-md text-[10px] font-brand font-bold tracking-wider">APPLE PAY</span>
+                    <span class="bg-white/10 border border-white/15 px-3 py-1 rounded-md text-[10px] font-bold" data-i18n="codBadge">الدفع عند الاستلام</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         11. QUICK VIEW PRODUCT DETAIL MODAL
+    =========================================== -->
+    <div id="quickViewModal" class="fixed inset-0 bg-charcoal/55 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl border border-borderwarm relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeQuickView()" class="absolute top-4 end-4 z-10 w-9 h-9 rounded-full bg-cream hover:bg-peach hover:text-white flex items-center justify-center transition-colors" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div id="quickViewBody" class="grid grid-cols-1 md:grid-cols-2"></div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         12. SLIDE-OVER SHOPPING CART DRAWER
+    =========================================== -->
+    <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-charcoal/50 backdrop-blur-[2px] z-50 hidden"></div>
+    <aside id="cartDrawer" class="fixed top-0 left-0 h-full w-full sm:w-[420px] bg-white border-r border-borderwarm shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b border-borderwarm flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <h3 class="text-lg font-black text-charcoal" data-i18n="cartDrawerTitle">سلة التسوق</h3>
+                <span id="drawerCartCount" class="font-brand bg-peach-light text-peach-dark text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <button onclick="toggleCart()" class="w-8 h-8 rounded-full bg-cream hover:bg-peach hover:text-white flex items-center justify-center transition-colors" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="bg-sage-light/70 border-b border-borderwarm px-5 py-3">
+            <p id="shippingProgressText" class="text-xs font-bold text-charcoal mb-1.5"></p>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+                <div id="shippingProgressBar" class="h-full bg-sage transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
+
+        <div id="cartFooter" class="p-5 bg-cream border-t border-borderwarm space-y-3.5 hidden">
+            <div class="flex gap-2">
+                <input id="promoInput" type="text" data-i18n-placeholder="promoPlaceholder" placeholder="كود الخصم (MUMZ10)" class="flex-1 bg-white border border-borderwarm rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-peach uppercase">
+                <button onclick="applyPromoCode()" class="bg-charcoal hover:bg-peach text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors" data-i18n="applyBtn">تطبيق</button>
+            </div>
+            <div class="space-y-1.5 text-sm font-semibold">
+                <div class="flex justify-between text-muted">
+                    <span data-i18n="subtotalLabel">المجموع الفرعي</span>
+                    <span id="cartSubtotal" class="font-brand text-charcoal">0</span>
+                </div>
+                <div id="discountRow" class="hidden flex justify-between text-sage-dark">
+                    <span data-i18n="discountLabel">الخصم (10%)</span>
+                    <span id="cartDiscount" class="font-brand">-0</span>
+                </div>
+                <div class="flex justify-between text-muted">
+                    <span data-i18n="shippingLabel">الشحن</span>
+                    <span id="cartShipping" class="font-brand text-charcoal">50</span>
+                </div>
+                <div class="flex justify-between text-base font-black pt-2 border-t border-borderwarm">
+                    <span data-i18n="totalLabel">الإجمالي</span>
+                    <span id="cartTotal" class="font-brand text-peach-dark">0</span>
+                </div>
+            </div>
+            <button onclick="openCheckoutModal()" class="btn-primary w-full font-extrabold text-sm py-3.5 rounded-xl" data-i18n="checkoutBtn">إتمام الطلب</button>
+        </div>
+    </aside>
+
+    <!-- ==========================================
+         13. CHECKOUT MODAL
+    =========================================== -->
+    <div id="checkoutModal" class="fixed inset-0 bg-charcoal/60 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 relative border border-borderwarm shadow-2xl">
+            <button onclick="closeCheckoutModal()" class="absolute top-4 end-4 w-8 h-8 rounded-full bg-cream hover:bg-peach hover:text-white flex items-center justify-center transition-colors" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            <div id="checkoutFormState">
+                <h3 class="text-xl font-black mb-1" data-i18n="checkoutTitle">إتمام الطلب</h3>
+                <p class="text-xs text-muted mb-5" data-i18n="checkoutSub">أدخلي بيانات التوصيل لتأكيد طلبك بسرعة</p>
+                <form onsubmit="submitOrder(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="fieldName">الاسم بالكامل</label>
+                        <input type="text" required class="w-full bg-cream border border-borderwarm rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-peach">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="fieldPhone">رقم الموبايل</label>
+                        <input type="tel" required placeholder="01XXXXXXXXX" class="w-full bg-cream border border-borderwarm rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-peach">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="fieldAddress">العنوان بالتفصيل</label>
+                        <textarea required rows="2" class="w-full bg-cream border border-borderwarm rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-peach"></textarea>
+                    </div>
+                    <div class="bg-mustard-light rounded-xl p-3 flex items-center justify-between text-xs font-bold">
+                        <span data-i18n="paymentLabel">طريقة الدفع:</span>
+                        <span class="bg-white px-2.5 py-0.5 rounded-full border border-borderwarm" data-i18n="codBadge">الدفع عند الاستلام</span>
+                    </div>
+                    <button type="submit" class="btn-primary w-full font-extrabold text-sm py-3 rounded-xl" data-i18n="confirmBtn">تأكيد الطلب</button>
+                </form>
+            </div>
+
+            <div id="checkoutSuccessState" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-full bg-sage text-white flex items-center justify-center">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3 class="text-xl font-black text-sage-dark" data-i18n="orderOkTitle">تم تأكيد طلبك بنجاح</h3>
+                <p class="text-xs text-muted leading-relaxed" id="orderOkDesc"></p>
+                <button onclick="closeCheckoutModal()" class="btn-primary font-bold px-7 py-2.5 rounded-xl text-xs" data-i18n="backShopBtn">العودة للتسوق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 end-5 z-[75] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* ==========================================
+           BILINGUAL DICTIONARY (AR / EN)
+        ========================================== */
+        const i18n = {
+            ar: {
+                pageTitle: 'Mumzstore | ممزستور - متجر الأمهات والأطفال',
+                topShip: 'شحن مجاني للطلبات فوق 1,000 ج.م',
+                topFast: 'توصيل في نفس اليوم أو اليوم التالي',
+                topCodeLabel: 'كود خصم 10%:',
+                topHelp: 'المساعدة',
+                brandTagline: 'ممزستور',
+                searchPlaceholder: 'ابحثي عن منتجات، ماركات، أو أقسام (مثل: Chicco، ببرونة، عربة)...',
+                searchPlaceholderMobile: 'ابحثي عن منتجات أو ماركات...',
+                accountBtn: 'حسابي',
+                cartBtn: 'السلة',
+                slide1Badge: 'تشكيلة 2026 الجديدة',
+                slide1Title: 'كل ما تحتاجينه لرحلة الأمومة والطفولة بثقة وأناقة',
+                slide1Sub: 'أكثر من 500 علامة تجارية أصلية لملابس القطن العضوي، عربات الأطفال، ومستلزمات الرضاعة مع توصيل سريع لباب البيت.',
+                slide1Cta: 'تسوقي التشكيلة',
+                slide1Cta2: 'عروض الفلاش حتى 40%',
+                slide2Badge: 'موسم التنقل والسفر',
+                slide2Title: 'عربات أطفال وكراسي سيارة بأعلى معايير الأمان',
+                slide2Sub: 'تصاميم خفيفة قابلة للطي بيد واحدة من Chicco و Cybex مع ضمان رسمي وتقسيط مريح.',
+                slide2Cta: 'تصفحي عربات الأطفال',
+                slide3Badge: 'تطوير المهارات والذكاء',
+                slide3Title: 'ألعاب خشبية وتعليمية آمنة لكل مرحلة عمرية',
+                slide3Sub: 'مكعبات مونتيسوري وألعاب حسية خالية من المواد الضارة تساعد طفلك على التعلم من خلال اللعب.',
+                slide3Cta: 'اكتشفي الألعاب التعليمية',
+                vp1Title: 'علامات أصلية 100%', vp1Sub: 'ضمان الجودة والأمان',
+                vp2Title: 'توصيل سريع', vp2Sub: 'خلال 24 - 48 ساعة',
+                vp3Title: 'استرجاع سهل', vp3Sub: 'خلال 14 يوم مجاناً',
+                vp4Title: 'أفضل سعر مضمون', vp4Sub: 'عروض وخصومات يومية',
+                catSectionTitle: 'تسوقي حسب القسم',
+                catSectionSub: 'أقسام متكاملة لكل احتياجات الأم والطفل من الولادة',
+                viewAll: 'عرض الكل',
+                flashTitle: 'عروض فلاش اليوم',
+                flashSub: 'خصومات لفترة محدودة حتى نفاد الكمية',
+                endsIn: 'ينتهي خلال:',
+                onlyLeft: (n) => `متبقي ${n} قطع فقط`,
+                split1Tag: 'وفر 25%', split1Title: 'بوكس أساسيات الأم الجديدة', split1Sub: 'كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد أنيق.', split1Cta: 'أضيفي البوكس للسلة',
+                split2Tag: 'تعلم ومرح', split2Title: 'ألعاب تعليمية لكل مرحلة عمرية', split2Sub: 'اختاري اللعبة المناسبة لتنمية مهارات طفلك الحسية والذهنية.', split2Cta: 'تصفحي الألعاب',
+                productsTitle: 'منتجات مختارة لكِ',
+                tabAll: 'الكل', tabBest: 'الأكثر مبيعاً', tabNew: 'وصل حديثاً', tabTop: 'الأعلى تقييماً',
+                sortFeatured: 'الترتيب: المميز', sortPriceAsc: 'السعر: الأقل للأعلى', sortPriceDesc: 'السعر: الأعلى للأقل', sortRating: 'الأعلى تقييماً',
+                addToCart: 'أضيفي للسلة',
+                quickView: 'معاينة',
+                emptyTitle: 'لم نجد منتجات مطابقة', emptySub: 'جربي البحث بكلمة أخرى أو إعادة ضبط الفلاتر', emptyBtn: 'عرض كل المنتجات',
+                brandsTitle: 'أشهر العلامات التجارية العالمية', brandsSub: 'موزع معتمد',
+                newsTitle: 'اشتركي في نشرة ممزستور البريدية', newsSub: 'احصلي على كوبون خصم 10% على أول طلب وإشعارات العروض الحصرية.',
+                newsPlaceholder: 'أدخلي بريدك الإلكتروني...', newsBtn: 'اشتراك',
+                footerAbout: 'متجر متخصص في مستلزمات الأمهات والأطفال من أشهر العلامات العالمية الأصلية بأفضل الأسعار وتوصيل سريع في مصر.',
+                footerCol1: 'عن ممزستور', fLinkAbout: 'من نحن', fLinkBrands: 'العلامات التجارية', fLinkDeals: 'العروض والخصومات', fLinkNew: 'وصل حديثاً',
+                footerCol2: 'خدمة العملاء', fLinkShip: 'سياسة الشحن والتوصيل', fLinkReturn: 'الاستبدال والاسترجاع', fLinkFaq: 'الأسئلة الشائعة',
+                footerCol3: 'الأقسام الشائعة', catStrollers: 'عربات ومقاعد', catFeeding: 'الرضاعة والتغذية', catToys: 'الألعاب التعليمية', catFashion: 'أزياء الأطفال',
+                copyright: '© 2026 Mumzstore | ممزستور. جميع الحقوق محفوظة.',
+                codBadge: 'الدفع عند الاستلام',
+                cartDrawerTitle: 'سلة التسوق',
+                cartEmptyTitle: 'السلة فارغة حالياً', cartEmptySub: 'تصفحي منتجات ممزستور وأضيفي ما يناسبك', cartEmptyBtn: 'ابدئي التسوق',
+                promoPlaceholder: 'كود الخصم (MUMZ10)', applyBtn: 'تطبيق',
+                subtotalLabel: 'المجموع الفرعي', discountLabel: 'الخصم (10%)', shippingLabel: 'الشحن', freeText: 'مجاني', totalLabel: 'الإجمالي',
+                checkoutBtn: 'إتمام الطلب',
+                checkoutTitle: 'إتمام الطلب', checkoutSub: 'أدخلي بيانات التوصيل لتأكيد طلبك بسرعة',
+                fieldName: 'الاسم بالكامل', fieldPhone: 'رقم الموبايل', fieldAddress: 'العنوان بالتفصيل',
+                paymentLabel: 'طريقة الدفع:', confirmBtn: 'تأكيد الطلب',
+                orderOkTitle: 'تم تأكيد طلبك بنجاح',
+                orderOkHTML: 'شكراً لتسوقك من <span class="font-brand font-bold">Mumzstore</span>. رقم طلبك هو <span class="font-brand font-bold bg-mustard-light px-2 py-0.5 rounded">#MZ-7492</span> وسيتواصل معكِ مندوبنا قريباً.',
+                backShopBtn: 'العودة للتسوق',
+                currency: 'ج.م',
+                itemsUnit: (n) => `${n} منتج`,
+                shippingGoal: (rem) => rem > 0 ? `أضيفي بقيمة ${rem} ج.م للحصول على شحن مجاني` : 'حصلتِ على شحن مجاني لهذا الطلب',
+                selectSize: 'المقاس / الخيار',
+                quantity: 'الكمية',
+                inStock: 'متوفر في المخزون',
+                toastAdded: (n) => `تمت إضافة "${n}" إلى السلة`,
+                toastWishAdd: 'تم الحفظ في المفضلة',
+                toastWishRem: 'تمت الإزالة من المفضلة',
+                toastPromoOk: 'تم تطبيق كود الخصم MUMZ10 بنجاح',
+                toastPromoErr: 'كود الخصم غير صالح، جربي MUMZ10',
+                toastCopied: 'تم نسخ كود الخصم MUMZ10',
+                toastNews: 'شكراً لاشتراكك في نشرة ممزستور',
+                toastAccount: 'سيتم فتح صفحة تسجيل الدخول قريباً'
+            },
+            en: {
+                pageTitle: 'Mumzstore | Mom & Baby Marketplace',
+                topShip: 'Free shipping on orders over 1,000 EGP',
+                topFast: 'Same-day & next-day delivery',
+                topCodeLabel: '10% Off Code:',
+                topHelp: 'Help',
+                brandTagline: 'Mom & Baby',
+                searchPlaceholder: 'Search products, brands, or categories (e.g., Chicco, bottle, stroller)...',
+                searchPlaceholderMobile: 'Search products or brands...',
+                accountBtn: 'Account',
+                cartBtn: 'Cart',
+                slide1Badge: 'New 2026 Collection',
+                slide1Title: 'Everything for Motherhood & Babyhood with Confidence',
+                slide1Sub: 'Over 500 authentic brands of organic cotton clothing, strollers, and feeding essentials delivered fast to your door.',
+                slide1Cta: 'Shop Collection',
+                slide1Cta2: 'Flash Deals up to 40% Off',
+                slide2Badge: 'Travel & Gear Season',
+                slide2Title: 'Strollers & Car Seats Engineered for Safety',
+                slide2Sub: 'Lightweight one-hand fold designs from Chicco & Cybex backed by official warranty.',
+                slide2Cta: 'Shop Strollers',
+                slide3Badge: 'Smart Play & Growth',
+                slide3Title: 'Safe Wooden & Educational Toys for Every Stage',
+                slide3Sub: 'Montessori blocks and non-toxic sensory toys crafted to inspire learning through play.',
+                slide3Cta: 'Explore Learning Toys',
+                vp1Title: '100% Authentic Brands', vp1Sub: 'Quality & safety assured',
+                vp2Title: 'Fast Delivery', vp2Sub: 'Within 24 – 48 hours',
+                vp3Title: 'Easy Returns', vp3Sub: 'Free 14-day returns',
+                vp4Title: 'Best Price Guarantee', vp4Sub: 'Daily deals & bundles',
+                catSectionTitle: 'Shop by Category',
+                catSectionSub: 'Curated departments for every mom and baby milestone',
+                viewAll: 'View All',
+                flashTitle: "Today's Flash Deals",
+                flashSub: 'Limited-time discounts while stock lasts',
+                endsIn: 'Ends in:',
+                onlyLeft: (n) => `Only ${n} left in stock`,
+                split1Tag: 'Save 25%', split1Title: 'New Mom Essentials Box', split1Sub: 'Hospital bag and first-month favorites in one elegant gift box.', split1Cta: 'Add Bundle to Cart',
+                split2Tag: 'Learn & Play', split2Title: 'Educational Toys for Every Age', split2Sub: 'Pick the right toy to nurture sensory and cognitive milestones.', split2Cta: 'Browse Toys',
+                productsTitle: 'Curated for You',
+                tabAll: 'All', tabBest: 'Best Sellers', tabNew: 'New Arrivals', tabTop: 'Top Rated',
+                sortFeatured: 'Sort: Featured', sortPriceAsc: 'Price: Low to High', sortPriceDesc: 'Price: High to Low', sortRating: 'Highest Rated',
+                addToCart: 'Add to Cart',
+                quickView: 'Quick View',
+                emptyTitle: 'No matching products found', emptySub: 'Try a different search term or reset filters', emptyBtn: 'View All Products',
+                brandsTitle: 'Top International Brands', brandsSub: 'Authorized Retailer',
+                newsTitle: 'Subscribe to the Mumzstore Newsletter', newsSub: 'Get 10% off your first order plus early access to exclusive deals.',
+                newsPlaceholder: 'Enter your email address...', newsBtn: 'Subscribe',
+                footerAbout: 'Your trusted marketplace for authentic mom & baby essentials at the best prices with fast delivery across Egypt.',
+                footerCol1: 'About Mumzstore', fLinkAbout: 'About Us', fLinkBrands: 'Brands', fLinkDeals: 'Deals & Offers', fLinkNew: 'New Arrivals',
+                footerCol2: 'Customer Care', fLinkShip: 'Shipping & Delivery', fLinkReturn: 'Returns & Exchanges', fLinkFaq: 'FAQs',
+                footerCol3: 'Popular Categories', catStrollers: 'Baby Gear', catFeeding: 'Feeding & Nursing', catToys: 'Toys & Learning', catFashion: 'Kids Fashion',
+                copyright: '© 2026 Mumzstore. All rights reserved.',
+                codBadge: 'Cash on Delivery',
+                cartDrawerTitle: 'Shopping Cart',
+                cartEmptyTitle: 'Your cart is empty', cartEmptySub: 'Explore Mumzstore and add your favorites', cartEmptyBtn: 'Start Shopping',
+                promoPlaceholder: 'Promo code (MUMZ10)', applyBtn: 'Apply',
+                subtotalLabel: 'Subtotal', discountLabel: 'Discount (10%)', shippingLabel: 'Shipping', freeText: 'Free', totalLabel: 'Total',
+                checkoutBtn: 'Proceed to Checkout',
+                checkoutTitle: 'Checkout', checkoutSub: 'Enter your delivery details to confirm your order',
+                fieldName: 'Full Name', fieldPhone: 'Phone Number', fieldAddress: 'Delivery Address',
+                paymentLabel: 'Payment Method:', confirmBtn: 'Confirm Order',
+                orderOkTitle: 'Order Confirmed',
+                orderOkHTML: 'Thank you for shopping with <span class="font-brand font-bold">Mumzstore</span>. Your order reference is <span class="font-brand font-bold bg-mustard-light px-2 py-0.5 rounded">#MZ-7492</span>.',
+                backShopBtn: 'Continue Shopping',
+                currency: 'EGP',
+                itemsUnit: (n) => `${n} items`,
+                shippingGoal: (rem) => rem > 0 ? `Add ${rem} EGP more for free shipping` : 'You have unlocked free shipping',
+                selectSize: 'Size / Option',
+                quantity: 'Quantity',
+                inStock: 'In Stock',
+                toastAdded: (n) => `Added "${n}" to cart`,
+                toastWishAdd: 'Saved to wishlist',
+                toastWishRem: 'Removed from wishlist',
+                toastPromoOk: 'Promo code MUMZ10 applied (10% off)',
+                toastPromoErr: 'Invalid code. Try MUMZ10',
+                toastCopied: 'Promo code MUMZ10 copied',
+                toastNews: 'Thanks for subscribing to Mumzstore',
+                toastAccount: 'Sign in portal coming soon'
+            }
+        };
+
+        /* ==========================================
+           CLEAN MINIMALIST VECTOR ASSETS (ZERO EMOJIS)
+        ========================================== */
+        const icons = {
+            strollers: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="9" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M5 6h2l2 8h9l2-6H9"/><path d="M13 8V4h3a3 3 0 0 1 3 3v1"/></svg>`,
+            feeding: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><path d="M9 7h6v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7z"/><path d="M8 7h8"/><path d="M10 7V4a2 2 0 0 1 4 0v3"/><line x1="11" y1="12" x2="13" y2="12"/><line x1="11" y1="16" x2="13" y2="16"/></svg>`,
+            diapers: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><path d="M4 7h16v4a8 8 0 0 1-16 0V7z"/><line x1="8" y1="7" x2="8" y2="10"/><line x1="16" y1="7" x2="16" y2="10"/></svg>`,
+            toys: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="8" y="3" width="8" height="8" rx="1.5"/></svg>`,
+            fashion: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>`,
+            maternity: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+            nursery: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><path d="M3 10h18v9H3z"/><line x1="7" y1="10" x2="7" y2="19"/><line x1="12" y1="10" x2="12" y2="19"/><line x1="17" y1="10" x2="17" y2="19"/><line x1="3" y1="19" x2="3" y2="21"/><line x1="21" y1="19" x2="21" y2="21"/></svg>`,
+            bath: `<svg class="w-7 h-7" fill="none" stroke="#2D2926" stroke-width="1.9" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+        };
+
+        const productArt = {
+            stroller: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><path d="M18 28H28L38 62H70L76 42H36" stroke="#2D2926" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 42V22H62C69.7 22 76 28.3 76 36V42H50Z" fill="#FF8A75" stroke="#2D2926" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="72" r="8" fill="#E6B84C" stroke="#2D2926" stroke-width="3"/><circle cx="68" cy="72" r="8" fill="#E6B84C" stroke="#2D2926" stroke-width="3"/></svg>`,
+            bottle: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><rect x="33" y="34" width="30" height="48" rx="12" fill="#FFFFFF" stroke="#2D2926" stroke-width="3"/><rect x="30" y="24" width="36" height="12" rx="6" fill="#FF8A75" stroke="#2D2926" stroke-width="3"/><path d="M40 24V18C40 13.6 43.6 10 48 10C52.4 10 56 13.6 56 18V24" fill="#E6B84C" stroke="#2D2926" stroke-width="3"/><line x1="40" y1="48" x2="48" y2="48" stroke="#2D2926" stroke-width="2.5" stroke-linecap="round"/><line x1="40" y1="58" x2="48" y2="58" stroke="#2D2926" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+            onesie: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><path d="M32 22L16 34L25 46L32 40V72C32 75.5 34.5 78 38 78H58C61.5 78 64 75.5 64 72V40L71 46L80 34L64 22H55C54 26.5 51.2 29 48 29C44.8 29 42 26.5 41 22H32Z" fill="#FFFFFF" stroke="#2D2926" stroke-width="3" stroke-linejoin="round"/><circle cx="48" cy="52" r="7" fill="#7A9E8E" stroke="#2D2926" stroke-width="2.5"/></svg>`,
+            blocks: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><rect x="18" y="50" width="28" height="28" rx="6" fill="#FF8A75" stroke="#2D2926" stroke-width="3"/><rect x="50" y="50" width="28" height="28" rx="6" fill="#7A9E8E" stroke="#2D2926" stroke-width="3"/><rect x="34" y="18" width="28" height="28" rx="6" fill="#E6B84C" stroke="#2D2926" stroke-width="3"/><circle cx="48" cy="32" r="5" fill="#FFFFFF"/></svg>`,
+            skincare: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><rect x="26" y="34" width="22" height="44" rx="6" fill="#FFFFFF" stroke="#2D2926" stroke-width="3"/><rect x="33" y="24" width="8" height="10" rx="2" fill="#7A9E8E" stroke="#2D2926" stroke-width="2.6"/><rect x="54" y="42" width="18" height="36" rx="6" fill="#FF8A75" stroke="#2D2926" stroke-width="3"/><rect x="59" y="34" width="8" height="8" rx="2" fill="#E6B84C" stroke="#2D2926" stroke-width="2.6"/></svg>`,
+            diaperBag: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><path d="M36 32C36 20 60 20 60 32" stroke="#2D2926" stroke-width="3.2" stroke-linecap="round"/><rect x="20" y="30" width="56" height="46" rx="10" fill="#FFFFFF" stroke="#2D2926" stroke-width="3"/><rect x="30" y="48" width="36" height="20" rx="5" fill="#E6B84C" stroke="#2D2926" stroke-width="2.6"/></svg>`,
+            crib: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><rect x="14" y="34" width="68" height="36" rx="4" fill="#FFFFFF" stroke="#2D2926" stroke-width="3"/><line x1="28" y1="34" x2="28" y2="70" stroke="#2D2926" stroke-width="2.5"/><line x1="42" y1="34" x2="42" y2="70" stroke="#2D2926" stroke-width="2.5"/><line x1="56" y1="34" x2="56" y2="70" stroke="#2D2926" stroke-width="2.5"/><line x1="70" y1="34" x2="70" y2="70" stroke="#2D2926" stroke-width="2.5"/><rect x="18" y="56" width="60" height="10" fill="#7A9E8E" opacity="0.35"/></svg>`,
+            pillow: `<svg class="w-24 h-24" viewBox="0 0 96 96" fill="none"><path d="M20 56C20 34 34 22 48 22C62 22 76 34 76 56C76 70 64 78 56 72C52 69 52 62 56 58C60 54 60 44 48 44C36 44 36 54 40 58C44 62 44 69 40 72C32 78 20 70 20 56Z" fill="#FFFFFF" stroke="#2D2926" stroke-width="3"/></svg>`,
+            bundle: `<svg class="w-20 h-20" viewBox="0 0 96 96" fill="none"><rect x="16" y="38" width="64" height="42" rx="6" fill="#FFFFFF" stroke="#2D2926" stroke-width="3"/><rect x="12" y="26" width="72" height="14" rx="5" fill="#E6B84C" stroke="#2D2926" stroke-width="3"/><rect x="42" y="26" width="12" height="54" fill="#FF8A75" stroke="#2D2926" stroke-width="2.6"/></svg>`
+        };
+
+        /* ==========================================
+           MARKETPLACE DATA
+        ========================================== */
+        const categories = [
+            { id: 'strollers', name: { ar: 'عربات ومقاعد', en: 'Baby Gear' }, count: 142, bg: 'bg-peach-light' },
+            { id: 'feeding', name: { ar: 'الرضاعة والتغذية', en: 'Feeding' }, count: 210, bg: 'bg-mustard-light' },
+            { id: 'diapers', name: { ar: 'حفاضات وعناية', en: 'Diapers & Care' }, count: 95, bg: 'bg-sage-light' },
+            { id: 'toys', name: { ar: 'ألعاب تعليمية', en: 'Toys & Learning' }, count: 184, bg: 'bg-cream' },
+            { id: 'fashion', name: { ar: 'أزياء الأطفال', en: 'Fashion' }, count: 320, bg: 'bg-peach-light' },
+            { id: 'maternity', name: { ar: 'الأمومة والحمل', en: 'Maternity' }, count: 78, bg: 'bg-sage-light' },
+            { id: 'nursery', name: { ar: 'غرف الأطفال', en: 'Nursery' }, count: 112, bg: 'bg-mustard-light' },
+            { id: 'bath', name: { ar: 'الاستحمام والأمان', en: 'Bath & Safety' }, count: 89, bg: 'bg-cream' }
+        ];
+
+        const brands = [
+            { name: 'Chicco', tag: 'ITALY' },
+            { name: 'Philips Avent', tag: 'FEEDING' },
+            { name: 'Mustela', tag: 'SKINCARE' },
+            { name: 'Cybex', tag: 'MOBILITY' },
+            { name: 'Fisher-Price', tag: 'TOYS' },
+            { name: 'Pampers', tag: 'CARE' }
+        ];
+
+        const products = [
+            {
+                id: 1, brand: 'Cybex', category: 'strollers',
+                name: { ar: 'عربة أطفال خفيفة قابلة للطي بيد واحدة', en: 'Lightweight One-Hand Fold Travel Stroller' },
+                desc: { ar: 'هيكل ألمنيوم خفيف الوزن مع مظلة حماية من الأشعة فوق البنفسجية ومقعد قابل للإمالة الكاملة.', en: 'Featherlight aluminum frame with UPF50+ canopy and full-recline newborn-ready seat.' },
+                price: 3250, oldPrice: 4400, rating: 4.9, reviews: 128,
+                stockLeft: 3, isFlash: true, tags: ['best', 'top'], options: ['Sand Beige', 'Charcoal', 'Sage'],
+                art: 'stroller', bg: 'bg-peach-light'
+            },
+            {
+                id: 2, brand: 'Philips Avent', category: 'feeding',
+                name: { ar: 'ببرونة طبيعية مضادة للمغص (260 مل)', en: 'Natural Response Anti-Colic Bottle (260ml)' },
+                desc: { ar: 'حلمة سيليكون طرية تحاكي الرضاعة الطبيعية وتقلل من الغازات والمغص بفضل صمام AirFree.', en: 'Soft breast-shaped nipple with AirFree vent designed to reduce colic and gas.' },
+                price: 290, oldPrice: 380, rating: 4.8, reviews: 312,
+                stockLeft: 5, isFlash: true, tags: ['best', 'top'], options: ['125ml', '260ml', '330ml'],
+                art: 'bottle', bg: 'bg-mustard-light'
+            },
+            {
+                id: 3, brand: 'Chicco', category: 'fashion',
+                name: { ar: 'طقم ملابس قطن عضوي للمواليد (3 قطع)', en: 'Organic Cotton Newborn Onesie Set (3 Pcs)' },
+                desc: { ar: 'قطن عضوي 100% فائق النعومة مناسب للبشرة الحساسة مع أزرار كبس عملية للتغيير السريع.', en: '100% GOTS organic cotton gentle on delicate skin with convenient snap closures.' },
+                price: 450, oldPrice: 600, rating: 4.9, reviews: 94,
+                stockLeft: 2, isFlash: true, tags: ['best', 'new'], options: ['0-3M', '3-6M', '6-9M'],
+                art: 'onesie', bg: 'bg-sage-light'
+            },
+            {
+                id: 4, brand: 'Fisher-Price', category: 'toys',
+                name: { ar: 'مكعبات خشبية حسية مونتيسوري', en: 'Montessori Wooden Sensory Stacking Blocks' },
+                desc: { ar: 'ألوان طبيعية آمنة غير سامة تساعد على تطوير التناسق البصري والحركي للطفل.', en: 'Non-toxic water-based paint blocks crafted to develop hand-eye coordination.' },
+                price: 340, oldPrice: 450, rating: 4.7, reviews: 76,
+                stockLeft: 4, isFlash: true, tags: ['new'], options: ['12 Pcs', '24 Pcs'],
+                art: 'blocks', bg: 'bg-cream'
+            },
+            {
+                id: 5, brand: 'Mustela', category: 'bath',
+                name: { ar: 'مجموعة العناية ببشرة المولود (شامبو ولوشن)', en: 'Gentle Newborn Bath & Lotion Duo' },
+                desc: { ar: 'تركيبة فرنسية طبيعية بالأفوكادو العضوي، مختبرة من أطباء الجلدية وبدون دموع.', en: 'Dermatologist-tested French formula with organic avocado, tear-free and gentle.' },
+                price: 420, oldPrice: 510, rating: 4.9, reviews: 215,
+                stockLeft: 12, isFlash: false, tags: ['best', 'top'], options: ['Standard', 'Family Pack'],
+                art: 'skincare', bg: 'bg-sage-light'
+            },
+            {
+                id: 6, brand: 'Chicco', category: 'maternity',
+                name: { ar: 'حقيبة مستلزمات الأم متعددة الجيوب', en: 'Multi-Pocket Organizer Diaper Tote Bag' },
+                desc: { ar: 'قماش مقاوم للماء مع جيوب حرارية للرضاعات ومفرش تغيير مدمج.', en: 'Water-resistant fabric featuring insulated bottle pockets and matching changing mat.' },
+                price: 890, oldPrice: 1120, rating: 4.8, reviews: 64,
+                stockLeft: 7, isFlash: false, tags: ['new'], options: ['Oat Cream', 'Charcoal'],
+                art: 'diaperBag', bg: 'bg-mustard-light'
+            },
+            {
+                id: 7, brand: 'Cybex', category: 'nursery',
+                name: { ar: 'سرير أطفال خشبي جانبي قابل للتعديل', en: 'Adjustable Wooden Bedside Baby Crib' },
+                desc: { ar: '6 مستويات ارتفاع ليتناسب مع سرير الأم، خشب زان طبيعي مع مرتبة طبية مريحة.', en: '6-height adjustable solid beechwood crib with breathable orthopedic mattress.' },
+                price: 4650, oldPrice: 5200, rating: 5.0, reviews: 42,
+                stockLeft: 6, isFlash: false, tags: ['top', 'new'], options: ['Natural Wood', 'White'],
+                art: 'crib', bg: 'bg-cream'
+            },
+            {
+                id: 8, brand: 'Philips Avent', category: 'feeding',
+                name: { ar: 'وسادة رضاعة مريحة قطن ناعم', en: 'Ergonomic Organic Cotton Nursing Pillow' },
+                desc: { ar: 'دعم مثالي لظهر الأم وراحة الطفل أثناء الرضاعة مع غطاء قابل للغسيل في الغسالة.', en: 'Optimal posture support for mom and baby with a removable machine-washable cover.' },
+                price: 520, oldPrice: 650, rating: 4.8, reviews: 118,
+                stockLeft: 9, isFlash: false, tags: ['best'], options: ['Peach', 'Sage Green'],
+                art: 'pillow', bg: 'bg-peach-light'
+            }
+        ];
+
+        const bundleProduct = {
+            id: 99, brand: 'Mumzstore',
+            name: { ar: 'بوكس أساسيات الأم الجديدة (4 قطع)', en: 'New Mom Essentials Box (4-Pc Bundle)' },
+            price: 1499, art: 'bundle', bg: 'bg-mustard-light'
+        };
+
+        /* ==========================================
+           STATE
+        ========================================== */
+        let currentLang = 'ar';
+        let activeCategory = 'all';
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let wishlistOnly = false;
+        let cart = [];
+        let wishlist = new Set();
+        let promoApplied = false;
+        let currentSlide = 0;
+        let slideInterval = null;
+        let quickViewQty = 1;
+        let quickViewOption = '';
+
+        /* ==========================================
+           INIT
+        ========================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            applyLanguage();
+            startCarousel();
+            startCountdown();
+
+            document.getElementById('searchInput').addEventListener('input', (e) => handleSearch(e.target.value, 'searchDropdown'));
+            document.getElementById('searchInputMobile').addEventListener('input', (e) => handleSearch(e.target.value, 'searchDropdownMobile'));
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#searchWrapperDesktop')) document.getElementById('searchDropdown').classList.add('hidden');
+                if (!e.target.closest('#searchInputMobile') && !e.target.closest('#searchDropdownMobile')) document.getElementById('searchDropdownMobile').classList.add('hidden');
+            });
+        });
+
+        /* ==========================================
+           LANGUAGE TOGGLE
+        ========================================== */
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const t = i18n[currentLang];
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.title = t.pageTitle;
+            document.getElementById('langToggleText').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (typeof t[key] === 'string') el.textContent = t[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.dataset.i18nPlaceholder;
+                if (t[key]) el.placeholder = t[key];
+            });
+            document.getElementById('orderOkDesc').innerHTML = t.orderOkHTML;
+
+            renderTopCategoryNav();
+            renderCategories();
+            renderFlashDeals();
+            renderProducts();
+            renderBrands();
+            updateCartUI();
+        }
+
+        /* ==========================================
+           HERO CAROUSEL
+        ========================================== */
+        function startCarousel() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 5500);
+        }
+        function goToSlide(idx) {
+            currentSlide = idx;
+            const slides = document.querySelectorAll('.hero-slide');
+            const dots = document.querySelectorAll('#carouselDots button');
+            slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+            dots.forEach((d, i) => {
+                d.className = i === idx
+                    ? 'w-7 h-2 rounded-full bg-peach transition-all'
+                    : 'w-2.5 h-2 rounded-full bg-charcoal/25 hover:bg-charcoal/50 transition-all';
+            });
+        }
+        function nextSlide() { goToSlide((currentSlide + 1) % 3); }
+        function prevSlide() { goToSlide((currentSlide + 2) % 3); }
+
+        /* ==========================================
+           FLASH DEALS COUNTDOWN
+        ========================================== */
+        function startCountdown() {
+            let totalSeconds = 8 * 3600 + 42 * 60 + 15;
+            setInterval(() => {
+                totalSeconds = totalSeconds > 0 ? totalSeconds - 1 : 8 * 3600;
+                const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+                const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                const s = String(totalSeconds % 60).padStart(2, '0');
+                document.getElementById('cdHours').textContent = h;
+                document.getElementById('cdMinutes').textContent = m;
+                document.getElementById('cdSeconds').textContent = s;
+            }, 1000);
+        }
+
+        /* ==========================================
+           LIVE SMART SEARCH
+        ========================================== */
+        function handleSearch(val, dropdownId) {
+            searchQuery = val.trim().toLowerCase();
+            document.getElementById('searchInput').value = val;
+            document.getElementById('searchInputMobile').value = val;
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+
+            const dd = document.getElementById(dropdownId);
+            if (!searchQuery) {
+                dd.classList.add('hidden');
+                renderProducts();
+                return;
+            }
+
+            const matches = products.filter(p =>
+                p.name.ar.toLowerCase().includes(searchQuery) ||
+                p.name.en.toLowerCase().includes(searchQuery) ||
+                p.brand.toLowerCase().includes(searchQuery)
+            ).slice(0, 5);
+
+            const t = i18n[currentLang];
+            if (matches.length === 0) {
+                dd.innerHTML = `<div class="p-4 text-xs text-muted text-center font-semibold">${t.emptyTitle}</div>`;
+            } else {
+                dd.innerHTML = matches.map(p => `
+                    <button onclick="openQuickView(${p.id}); document.getElementById('${dropdownId}').classList.add('hidden');" class="w-full flex items-center gap-3 p-3 hover:bg-cream text-start border-b border-borderwarm last:border-b-0 transition-colors">
+                        <div class="${p.bg} w-11 h-11 rounded-lg flex items-center justify-center shrink-0 p-1">${productArt[p.art]}</div>
+                        <div class="flex-1 min-w-0">
+                            <span class="text-[10px] font-bold text-sage-dark uppercase">${p.brand}</span>
+                            <p class="text-xs font-bold text-charcoal truncate">${p.name[currentLang]}</p>
+                        </div>
+                        <span class="font-brand text-xs font-bold text-peach-dark shrink-0">${p.price} ${t.currency}</span>
+                    </button>
+                `).join('');
+            }
+            dd.classList.remove('hidden');
+            renderProducts();
+        }
+
+        function clearSearch() {
+            handleSearch('', 'searchDropdown');
+            document.getElementById('searchDropdownMobile').classList.add('hidden');
+        }
+
+        /* ==========================================
+           RENDER NAVIGATION, CATEGORIES & BRANDS
+        ========================================== */
+        function renderTopCategoryNav() {
+            const nav = document.getElementById('topCategoryNav');
+            const t = i18n[currentLang];
+            const items = [
+                { id: 'all', label: t.tabAll },
+                ...categories.map(c => ({ id: c.id, label: c.name[currentLang] })),
+                { id: 'deals', label: currentLang === 'ar' ? 'العروض' : 'Deals', highlight: true }
+            ];
+            nav.innerHTML = items.map(item => {
+                const active = activeCategory === item.id;
+                return `
+                    <button onclick="${item.id === 'deals' ? "document.getElementById('flashDeals').scrollIntoView({behavior:'smooth'})" : `setCategory('${item.id}')`}"
+                        class="px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${active ? 'bg-peach-light text-peach-dark' : item.highlight ? 'text-peach-dark hover:bg-peach-light/60' : 'text-charcoal/85 hover:bg-cream hover:text-charcoal'}">
+                        ${item.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCategories() {
+            const t = i18n[currentLang];
+            document.getElementById('categoriesGrid').innerHTML = categories.map(cat => `
+                <button onclick="setCategory('${cat.id}')" class="group flex flex-col items-center text-center gap-2.5 p-2 rounded-2xl hover:bg-white transition-colors">
+                    <div class="${cat.bg} w-full aspect-square max-w-[96px] rounded-2xl border border-borderwarm group-hover:border-peach flex items-center justify-center transition-transform group-hover:-translate-y-1">
+                        ${icons[cat.id]}
+                    </div>
+                    <div>
+                        <span class="block text-xs font-extrabold text-charcoal leading-tight">${cat.name[currentLang]}</span>
+                        <span class="text-[10px] text-muted font-medium">${t.itemsUnit(cat.count)}</span>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function renderBrands() {
+            document.getElementById('brandsGrid').innerHTML = brands.map(b => `
+                <button onclick="handleSearch('${b.name}', 'searchDropdown'); document.getElementById('searchDropdown').classList.add('hidden'); document.getElementById('products').scrollIntoView({behavior:'smooth'});"
+                    class="border border-borderwarm hover:border-peach rounded-2xl py-4 px-3 text-center transition-colors group">
+                    <span class="font-brand font-bold text-base sm:text-lg text-charcoal/75 group-hover:text-peach-dark transition-colors block">${b.name}</span>
+                    <span class="text-[9px] font-bold tracking-widest text-muted">${b.tag}</span>
+                </button>
+            `).join('');
+        }
+
+        /* ==========================================
+           RENDER FLASH DEALS & PRODUCTS
+        ========================================== */
+        function productCardHTML(p, isFlash = false) {
+            const t = i18n[currentLang];
+            const discountPct = p.oldPrice ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+            const isWished = wishlist.has(p.id);
+            const stockBarWidth = Math.max(15, 100 - (p.stockLeft * 14));
+
+            return `
+                <article class="market-card rounded-2xl overflow-hidden flex flex-col">
+                    <div class="${p.bg} h-44 relative flex items-center justify-center p-4 group">
+                        <div class="transition-transform duration-300 group-hover:scale-105 cursor-pointer" onclick="openQuickView(${p.id})">${productArt[p.art]}</div>
+
+                        ${discountPct > 0 ? `<span class="font-brand absolute top-2.5 start-2.5 bg-peach text-white text-[11px] font-bold px-2 py-0.5 rounded-md">-${discountPct}%</span>` : ''}
+
+                        <button onclick="toggleWishlist(${p.id})" class="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow-sm flex items-center justify-center transition-colors" aria-label="Wishlist">
+                            <svg class="w-4 h-4 ${isWished ? 'fill-peach text-peach' : 'text-charcoal/70'}" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
+
+                        <button onclick="openQuickView(${p.id})" class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 bg-white/95 hover:bg-charcoal hover:text-white text-charcoal text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+                            ${t.quickView}
+                        </button>
+                    </div>
+
+                    <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-bold text-sage-dark uppercase tracking-wide">${p.brand}</span>
+                                <span class="inline-flex items-center gap-0.5 text-[11px] font-bold text-charcoal">
+                                    <svg class="w-3 h-3 fill-mustard text-mustard" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                    <span class="font-brand">${p.rating}</span>
+                                    <span class="text-muted font-medium">(${p.reviews})</span>
+                                </span>
+                            </div>
+                            <h3 onclick="openQuickView(${p.id})" class="text-xs sm:text-sm font-bold text-charcoal leading-snug line-clamp-2 cursor-pointer hover:text-peach-dark transition-colors">
+                                ${p.name[currentLang]}
+                            </h3>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${isFlash ? `
+                                <div>
+                                    <div class="flex justify-between text-[10px] font-bold text-peach-dark mb-1">
+                                        <span>${t.onlyLeft(p.stockLeft)}</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-cream rounded-full overflow-hidden">
+                                        <div class="h-full bg-peach rounded-full" style="width:${stockBarWidth}%"></div>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderwarm">
+                                <div>
+                                    <span class="font-brand font-extrabold text-base text-charcoal">${p.price.toLocaleString()} ${t.currency}</span>
+                                    ${p.oldPrice ? `<span class="font-brand text-[11px] line-through text-muted block leading-none">${p.oldPrice.toLocaleString()}</span>` : ''}
+                                </div>
+                                <button onclick="addToCart(${p.id})" class="btn-primary text-xs font-bold px-3.5 py-2 rounded-lg">
+                                    ${t.addToCart}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderFlashDeals() {
+            const flash = products.filter(p => p.isFlash);
+            document.getElementById('flashDealsGrid').innerHTML = flash.map(p => productCardHTML(p, true)).join('');
+        }
+
+        function setCategory(catId) {
+            wishlistOnly = false;
+            activeCategory = catId;
+            renderTopCategoryNav();
+            renderProducts();
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function setFilter(filter) {
+            wishlistOnly = false;
+            activeFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.className = btn.dataset.filter === filter
+                    ? 'filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-charcoal text-white whitespace-nowrap'
+                    : 'filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-charcoal hover:bg-cream whitespace-nowrap';
+            });
+            renderProducts();
+        }
+
+        function filterWishlist() {
+            wishlistOnly = true;
+            renderProducts();
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetFilters() {
+            wishlistOnly = false;
+            activeCategory = 'all';
+            activeFilter = 'all';
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchInputMobile').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderTopCategoryNav();
+            setFilter('all');
+        }
+
+        function renderProducts() {
+            const t = i18n[currentLang];
+            const sortVal = document.getElementById('sortSelect').value;
+
+            let list = products.filter(p => {
+                const matchWish = !wishlistOnly || wishlist.has(p.id);
+                const matchCat = activeCategory === 'all' || p.category === activeCategory;
+                const matchFilter = activeFilter === 'all' || p.tags.includes(activeFilter);
+                const matchSearch = !searchQuery ||
+                    p.name.ar.toLowerCase().includes(searchQuery) ||
+                    p.name.en.toLowerCase().includes(searchQuery) ||
+                    p.brand.toLowerCase().includes(searchQuery);
+                return matchWish && matchCat && matchFilter && matchSearch;
+            });
+
+            if (sortVal === 'priceAsc') list.sort((a, b) => a.price - b.price);
+            else if (sortVal === 'priceDesc') list.sort((a, b) => b.price - a.price);
+            else if (sortVal === 'rating') list.sort((a, b) => b.rating - a.rating);
+
+            document.getElementById('productsCountLabel').textContent = t.itemsUnit(list.length);
+            const grid = document.getElementById('productsGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = list.map(p => productCardHTML(p, false)).join('');
+        }
+
+        /* ==========================================
+           QUICK VIEW MODAL
+        ========================================== */
+        function openQuickView(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            const t = i18n[currentLang];
+            quickViewQty = 1;
+            quickViewOption = p.options[0];
+
+            document.getElementById('quickViewBody').innerHTML = `
+                <div class="${p.bg} flex items-center justify-center p-10 min-h-[260px]">
+                    <div class="scale-125">${productArt[p.art]}</div>
+                </div>
+                <div class="p-6 sm:p-8 flex flex-col justify-between gap-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-sage-dark uppercase tracking-wider">${p.brand}</span>
+                            <span class="text-[11px] font-bold text-sage-dark bg-sage-light px-2.5 py-0.5 rounded-full">${t.inStock}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-charcoal leading-snug">${p.name[currentLang]}</h3>
+                        <div class="flex items-center gap-2">
+                            <span class="font-brand text-2xl font-black text-peach-dark">${p.price.toLocaleString()} ${t.currency}</span>
+                            ${p.oldPrice ? `<span class="font-brand text-sm line-through text-muted">${p.oldPrice.toLocaleString()} ${t.currency}</span>` : ''}
+                        </div>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">${p.desc[currentLang]}</p>
+
+                        <div class="pt-2">
+                            <span class="block text-xs font-bold text-charcoal mb-2">${t.selectSize}</span>
+                            <div class="flex flex-wrap gap-2" id="qvOptions">
+                                ${p.options.map((opt, idx) => `
+                                    <button type="button" onclick="selectQvOption(this, '${opt}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${idx === 0 ? 'border-charcoal bg-charcoal text-white' : 'border-borderwarm bg-cream text-charcoal'}">${opt}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-4 border-t border-borderwarm">
+                        <div class="flex items-center border border-borderwarm rounded-xl bg-cream">
+                            <button onclick="updateQvQty(-1)" class="w-9 h-10 font-bold hover:text-peach">-</button>
+                            <span id="qvQtyVal" class="font-brand font-bold w-8 text-center text-sm">1</span>
+                            <button onclick="updateQvQty(1)" class="w-9 h-10 font-bold hover:text-peach">+</button>
+                        </div>
+                        <button onclick="addToCart(${p.id}, quickViewQty, quickViewOption); closeQuickView();" class="btn-primary flex-1 py-3 rounded-xl font-extrabold text-sm">
+                            ${t.addToCart}
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('quickViewModal').classList.remove('hidden');
+        }
+
+        function selectQvOption(btn, opt) {
+            quickViewOption = opt;
+            document.querySelectorAll('#qvOptions button').forEach(b => {
+                b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-borderwarm bg-cream text-charcoal';
+            });
+            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-charcoal bg-charcoal text-white';
+        }
+        function updateQvQty(delta) {
+            quickViewQty = Math.max(1, quickViewQty + delta);
+            document.getElementById('qvQtyVal').textContent = quickViewQty;
+        }
+        function closeQuickView() {
+            document.getElementById('quickViewModal').classList.add('hidden');
+        }
+
+        /* ==========================================
+           WISHLIST, CART & CHECKOUT
+        ========================================== */
+        function toggleWishlist(id) {
+            const t = i18n[currentLang];
+            if (wishlist.has(id)) {
+                wishlist.delete(id);
+                showToast(t.toastWishRem);
+            } else {
+                wishlist.add(id);
+                showToast(t.toastWishAdd);
+            }
+            document.getElementById('wishlistCount').textContent = wishlist.size;
+            renderFlashDeals();
+            renderProducts();
+        }
+
+        function addToCart(productId, qty = 1, option = '') {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+            const key = `${productId}-${option}`;
+            const existing = cart.find(i => i.key === key);
+            if (existing) existing.qty += qty;
+            else cart.push({ ...p, key, option: option || p.options[0], qty });
+            updateCartUI();
+            showToast(i18n[currentLang].toastAdded(p.name[currentLang]));
+        }
+
+        function addBundleToCart() {
+            const existing = cart.find(i => i.id === bundleProduct.id);
+            if (existing) existing.qty += 1;
+            else cart.push({ ...bundleProduct, key: 'bundle-99', option: '4-Pc Box', qty: 1 });
+            updateCartUI();
+            showToast(i18n[currentLang].toastAdded(bundleProduct.name[currentLang]));
+            toggleCart();
+        }
+
+        function changeQty(key, delta) {
+            const item = cart.find(i => i.key === key);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
+            updateCartUI();
+        }
+
+        function removeItem(key) {
+            cart = cart.filter(i => i.key !== key);
+            updateCartUI();
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById('promoInput').value.trim().toUpperCase();
+            if (code === 'MUMZ10') {
+                promoApplied = true;
+                updateCartUI();
+                showToast(i18n[currentLang].toastPromoOk);
+            } else {
+                showToast(i18n[currentLang].toastPromoErr);
+            }
+        }
+
+        function copyPromoCode() {
+            const el = document.createElement('textarea');
+            el.value = 'MUMZ10';
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast(i18n[currentLang].toastCopied);
+        }
+
+        function updateCartUI() {
+            const t = i18n[currentLang];
+            const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
+            const afterDiscount = subtotal - discount;
+            const shippingGoal = 1000;
+            const shipping = (afterDiscount >= shippingGoal || subtotal === 0) ? 0 : 50;
+            const total = afterDiscount + shipping;
+
+            document.getElementById('cartCount').textContent = totalItems;
+            document.getElementById('drawerCartCount').textContent = totalItems;
+            document.getElementById('headerCartTotal').textContent = `${total.toLocaleString()} ${t.currency}`;
+
+            const pct = Math.min(100, (afterDiscount / shippingGoal) * 100);
+            document.getElementById('shippingProgressBar').style.width = `${pct}%`;
+            document.getElementById('shippingProgressText').textContent = t.shippingGoal(Math.max(0, shippingGoal - afterDiscount));
+
+            const container = document.getElementById('cartItemsContainer');
+            const footer = document.getElementById('cartFooter');
+
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-cream flex items-center justify-center mb-4 text-muted">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        </div>
+                        <h4 class="font-black text-base mb-1">${t.cartEmptyTitle}</h4>
+                        <p class="text-xs text-muted mb-5">${t.cartEmptySub}</p>
+                        <button onclick="toggleCart()" class="btn-primary font-bold px-6 py-2.5 rounded-xl text-xs">${t.cartEmptyBtn}</button>
+                    </div>
+                `;
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = cart.map(item => `
+                <div class="bg-cream/60 border border-borderwarm rounded-2xl p-3 flex items-center gap-3">
+                    <div class="${item.bg} w-14 h-14 rounded-xl flex items-center justify-center shrink-0 p-1">${productArt[item.art]}</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[10px] font-bold text-sage-dark uppercase">${item.brand} · ${item.option}</p>
+                        <h4 class="text-xs font-bold text-charcoal truncate">${item.name[currentLang]}</h4>
+                        <div class="flex items-center justify-between mt-1.5">
+                            <span class="font-brand font-bold text-peach-dark text-xs">${(item.price * item.qty).toLocaleString()} ${t.currency}</span>
+                            <div class="flex items-center gap-1.5 bg-white border border-borderwarm rounded-lg px-1">
+                                <button onclick="changeQty('${item.key}', -1)" class="w-6 h-6 font-bold text-xs hover:text-peach">-</button>
+                                <span class="font-brand font-bold text-xs w-4 text-center">${item.qty}</span>
+                                <button onclick="changeQty('${item.key}', 1)" class="w-6 h-6 font-bold text-xs hover:text-peach">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="removeItem('${item.key}')" class="text-muted hover:text-peach p-1" aria-label="Remove">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('cartSubtotal').textContent = `${subtotal.toLocaleString()} ${t.currency}`;
+            document.getElementById('discountRow').classList.toggle('hidden', !promoApplied);
+            document.getElementById('cartDiscount').textContent = `-${discount.toLocaleString()} ${t.currency}`;
+            document.getElementById('cartShipping').textContent = shipping === 0 ? t.freeText : `${shipping} ${t.currency}`;
+            document.getElementById('cartTotal').textContent = `${total.toLocaleString()} ${t.currency}`;
+        }
+
+        function toggleCart() {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('cartOverlay');
+            const isOpen = !drawer.classList.contains('-translate-x-full');
+            drawer.classList.toggle('-translate-x-full', isOpen);
+            overlay.classList.toggle('hidden', isOpen);
+            document.body.style.overflow = isOpen ? '' : 'hidden';
+        }
+
+        function openCheckoutModal() {
+            toggleCart();
+            document.getElementById('checkoutFormState').classList.remove('hidden');
+            document.getElementById('checkoutSuccessState').classList.add('hidden');
+            document.getElementById('checkoutModal').classList.remove('hidden');
+        }
+        function closeCheckoutModal() { document.getElementById('checkoutModal').classList.add('hidden'); }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            cart = [];
+            promoApplied = false;
+            updateCartUI();
+            document.getElementById('checkoutFormState').classList.add('hidden');
+            document.getElementById('checkoutSuccessState').classList.remove('hidden');
+        }
+
+        function handleNewsletter(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast(i18n[currentLang].toastNews);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast-enter bg-charcoal text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold border-s-4 border-peach pointer-events-auto';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
