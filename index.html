@@ -353,8 +353,6 @@ html[lang="en"] .card-title { font-weight: 400; line-height: 1.55; }
 .gal-thumbs button:hover::after { border-color: var(--line-strong); }
 .gal-thumbs button[aria-current="true"]::after { border-color: var(--wine); border-width: 2px; }
 .gal-thumbs button:focus-visible { outline-offset: -4px; }
-.gallery.is-fresh .gal-track { animation: appear .35s ease-out; }
-@keyframes appear { from { opacity: .25; } }
 @media (min-width: 1024px) {
   /* Thumbnails stand beside the photo */
   .gallery:has(.gal-thumbs) { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; }
@@ -1181,10 +1179,10 @@ const hasReviews = () => PRODUCTS.some(p => p.rating && p.reviews);
 const sharp = (url, size) => url.replace(/^(https:\/\/m\.media-amazon\.com\/images\/I\/[^./]+)\._[^/]*_\.(\w+)$/, `$1._AC_SL${size}_.$2`);
 const productUrl = id => `#/p/${id}`;
 const maxQty = p => Math.min(p.stockLeft ?? STORE.maxPerItem, STORE.maxPerItem);
-/* Photos of a chosen option. An option without photos of its own shows the main photo.
-   Photos from the "all options" row always come last. */
+/* Photos of one option. An option without photos of its own uses the main photo. */
 const optionPhotos = (p, opt) => p.photos?.[opt]?.length ? p.photos[opt] : [p.image].filter(Boolean);
-const galleryPhotos = (p, opt) => [...new Set([...optionPhotos(p, opt), ...(p.images || [])])];
+/* The gallery always holds every photo of the product: each option in order, then the "all options" photos */
+const galleryPhotos = p => [...new Set([...p.options.flatMap((o, i) => optionPhotos(p, i)), p.image, ...(p.images || [])])].filter(Boolean);
 const asPhoto = (p, image) => ({ image, art: p.art, scene: image === p.image && isScene(p) });
 const optionPicture = (p, opt, size) => { const image = optionPhotos(p, opt)[0]; return image ? picture(asPhoto(p, image), size) : drawing(p.art); };
 const drawing = art => `<svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${art}"/></svg>`;
@@ -1454,16 +1452,21 @@ const articlePart = a => {
     : `<section class="article-part${title ? '' : ' no-title'}">${title}${body}</section>`;
 };
 function galleryHTML(p) {
-  const list = galleryPhotos(p, buy.pdp.opt), many = list.length > 1, name = L(p.name);
+  const list = galleryPhotos(p), many = list.length > 1, name = L(p.name);
   const items = list.length ? list.map(x => asPhoto(p, x)) : [{ art: p.art }];
-  return `<div class="gal-frame"><div class="gal-track"${many ? ` tabindex="0" role="group" aria-label="${esc(name)}"` : ''}>${items.map((x, i) => `<div class="gal-item tile" data-photo-id="${i}">${picture(x, 1200).replace('alt=""', () => `alt="${esc(`${name}, ${t('photoN', i + 1)}`)}"`)}</div>`).join('')}</div>${many ? `<button type="button" class="gal-nav gal-prev" data-action="galStep" data-id="-1" aria-label="${esc(t('photoPrev'))}">${icon('back', 'flip')}</button><button type="button" class="gal-nav gal-next" data-action="galStep" data-id="1" aria-label="${esc(t('photoNext'))}">${icon('chev', 'flip')}</button><span class="gal-count" aria-hidden="true" dir="ltr"></span>` : ''}</div>
+  return `<div class="gal-frame"><div class="gal-track"${many ? ` tabindex="0" role="group" aria-label="${esc(name)}"` : ''}>${items.map((x, i) => `<div class="gal-item tile" data-photo-id="${i}" data-src="${esc(x.image || '')}">${picture(x, 1200).replace('alt=""', () => `alt="${esc(`${name}, ${t('photoN', i + 1)}`)}"`)}</div>`).join('')}</div>${many ? `<button type="button" class="gal-nav gal-prev" data-action="galStep" data-id="-1" aria-label="${esc(t('photoPrev'))}">${icon('back', 'flip')}</button><button type="button" class="gal-nav gal-next" data-action="galStep" data-id="1" aria-label="${esc(t('photoNext'))}">${icon('chev', 'flip')}</button><span class="gal-count" aria-hidden="true" dir="ltr"></span>` : ''}</div>
     ${many ? `<div class="gal-thumbs">${items.map((x, i) => `<button type="button" class="thumb" data-action="photo" data-photo-id="${i}" aria-label="${esc(t('photoN', i + 1))}">${picture(x, 300)}</button>`).join('')}</div>` : ''}`;
 }
 /* The photo on screen: its place in the row */
 const galIndex = () => { const tr = document.querySelector('.gal-track'); return Math.round(Math.abs(tr.scrollLeft) / tr.clientWidth); };
-function galGo(n) {
+function galGo(n, instant) {
   const tr = document.querySelector('.gal-track'), item = tr.children[(n + tr.children.length) % tr.children.length];
-  tr.scrollBy({ left: item.getBoundingClientRect().left - tr.getBoundingClientRect().left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  tr.scrollBy({ left: item.getBoundingClientRect().left - tr.getBoundingClientRect().left, behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+/* Moves the gallery to the first photo of the chosen option */
+function showOption(p, opt, instant) {
+  const src = optionPhotos(p, opt)[0], n = [...document.querySelectorAll('.gal-item')].findIndex(x => x.dataset.src === src);
+  if (n >= 0) galGo(n, instant);
 }
 function markPhoto() {
   const thumbs = document.querySelector('.gal-thumbs');
@@ -1483,15 +1486,12 @@ function dropPhoto(img) {
   markPhoto();
   return true;
 }
-/* A new colour or size was chosen: show its photos */
+/* A new colour or size was chosen: move to its photo */
 function optionChosen(where) {
   const p = findProduct(buy[where].id), opt = buy[where].opt;
   if (!p?.photos) return;
   if (where === 'qv') { $('qvBody').querySelector('.qv-media').innerHTML = optionPicture(p, opt, 1000); return; }
-  const g = document.querySelector('.gallery'), list = JSON.stringify(galleryPhotos(p, opt));
-  if (g.dataset.list === list) return;
-  g.dataset.list = list; g.classList.remove('is-fresh'); void g.offsetWidth; g.classList.add('is-fresh');
-  g.innerHTML = galleryHTML(p); watchGallery();
+  showOption(p, opt);
 }
 let pdpId = null, homeY = 0, barWatch = null;
 function renderPdp() {
@@ -1516,7 +1516,7 @@ function renderPdp() {
     <div class="wrap">
       <nav class="crumbs" aria-label="${esc(t('crumbs'))}"><button type="button" data-action="home">${esc(t('home'))}</button>${icon('chev', 'i-sm flip')}${cat ? `<button type="button" data-action="category" data-id="${cat.id}">${esc(L(cat.name))}</button>${icon('chev', 'i-sm flip')}` : ''}<span aria-current="page">${esc(L(p.name))}</span></nav>
       <article class="pdp" data-buy="pdp">
-        <div class="gallery" data-list="${esc(JSON.stringify(galleryPhotos(p, buy.pdp.opt)))}">
+        <div class="gallery">
           ${galleryHTML(p)}
         </div>
         <div>
@@ -1539,6 +1539,7 @@ function renderPdp() {
       ${related.length ? `<section class="section" style="margin-top:calc(var(--section) / 2)"><div class="head"><h2>${esc(t('related'))}</h2></div><div class="grid">${related.map(cardHTML).join('')}</div></section>` : ''}
     </div>`;
   watchGallery();
+  if (p.photos && buy.pdp.opt) showOption(p, buy.pdp.opt, true);
   /* On phones, a buy bar appears once the main button has scrolled out of view above */
   barWatch?.disconnect();
   barWatch = new IntersectionObserver(([e]) => box.querySelector('.buybar')?.classList.toggle('is-on', !e.isIntersecting), { rootMargin: '-125px 0px 100000px 0px' });
