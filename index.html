@@ -281,6 +281,7 @@ html[lang="en"] .trust strong { font-weight: 500; }
 .bg-sage { background: var(--sage-soft); }
 .bg-mustard { background: var(--mustard-soft); }
 .bg-cream { background: var(--cream-deep); }
+.bg-white { background: var(--white); }
 
 /* ==========================================================================
    6. PRODUCT CARDS
@@ -289,10 +290,12 @@ html[lang="en"] .trust strong { font-weight: 500; }
 .card { position: relative; display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; transition: box-shadow .25s, border-color .25s; }
 .card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
 .grid.is-fresh .card { animation: rise .35s var(--ease) backwards; animation-delay: calc(var(--n, 0) * 35ms); }
+.card-link { position: absolute; inset: 0; }
+.card-media:has(.card-link:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: -4px; border-radius: var(--r-lg); }
 .card-media { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1 / .86; overflow: hidden; }
-.card-media svg { width: 62%; height: 72%; transition: transform .4s var(--ease); }
-.card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
-.card:hover .card-media :is(svg, img) { transform: scale(1.05); }
+.card-media > svg { width: 62%; height: 72%; transition: transform .4s var(--ease); }
+.card-media > img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
+.card:hover .card-media > :is(svg, img) { transform: scale(1.05); }
 .off { position: absolute; z-index: 1; top: 12px; inset-inline-start: 12px; padding: 3px 9px; border-radius: 6px; background: var(--peach); font-family: var(--font-num); font-weight: 600; font-size: var(--fs-xs); line-height: 1.5; }
 .wish { position: absolute; z-index: 1; top: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 44px; height: 44px; }
 .wish::before { content: ''; grid-area: 1 / 1; width: 36px; height: 36px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow-1); }
@@ -301,7 +304,7 @@ html[lang="en"] .trust strong { font-weight: 500; }
 .wish[aria-pressed="true"] .i { fill: var(--peach); }
 .peek { position: absolute; inset-inline: 12px; bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; border-radius: var(--r-sm); background: var(--white); box-shadow: var(--shadow-1); font-size: var(--fs-xs); font-weight: 700; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
 html[lang="en"] .peek { font-weight: 500; }
-.card:hover .peek, .card-media:focus-visible .peek { opacity: 1; transform: none; }
+.card:hover .peek, .peek:focus-visible { opacity: 1; transform: none; }
 @media (hover: none) { .peek { display: none; } }
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
 .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); }
@@ -311,8 +314,8 @@ html[lang="en"] .peek { font-weight: 500; }
 .rating b { color: var(--ink); font-weight: 600; }
 .card-title { margin-top: 5px; min-height: 2.9em; font-size: var(--fs-sm); font-weight: 500; line-height: 1.45; }
 html[lang="en"] .card-title { font-weight: 400; }
-.card-title button { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: inherit; }
-.card-title button:hover { color: var(--peach-ink); }
+.card-title a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: inherit; }
+.card-title a:hover, .line h3 a:hover, .promo h3 a:hover { color: var(--peach-ink); }
 .prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; margin-top: 8px; }
 .price { font-family: var(--font-num); font-weight: 600; white-space: nowrap; }
 .prices .price { font-size: 1.1875rem; line-height: 1.3; }
@@ -325,6 +328,72 @@ html[lang="en"] .card-title { font-weight: 400; }
 html[lang="en"] .stock p { font-weight: 500; }
 .bar { height: 7px; border-radius: 4px; background: var(--cream-deep); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--peach); transition: width .45s var(--ease); }
+
+/* Product page */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding-block: 14px 10px; font-size: var(--fs-sm); color: var(--muted); }
+.crumbs button { min-height: 40px; }
+.crumbs button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.crumbs span { color: var(--ink); }
+.pdp { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(24px, 4.5vw, 60px); align-items: start; }
+.gallery { position: sticky; top: 150px; }
+.gal-frame { position: relative; border-radius: var(--r-xl); overflow: hidden; }
+.gal-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gal-track::-webkit-scrollbar { display: none; }
+.gal-item { flex: 0 0 100%; display: grid; place-items: center; aspect-ratio: 1; max-height: 560px; scroll-snap-align: center; }
+.gal-item img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.gal-item svg { width: 66%; height: 66%; }
+.gal-frame .off { font-size: var(--fs-sm); top: 16px; inset-inline-start: 16px; }
+.gal-thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.gal-thumbs button { width: 72px; height: 72px; border: 2px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--white); }
+.gal-thumbs button[aria-current="true"] { border-color: var(--ink); }
+.gal-thumbs :is(img, svg) { width: 100%; height: 100%; object-fit: cover; }
+.pdp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: var(--fs-sm); }
+.pdp-top .brand { min-height: 40px; }
+.pdp-top button.brand:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pdp h1 { font-size: clamp(1.45rem, 1.2rem + 1.2vw, 2rem); margin-top: 4px; }
+.pdp .prices { margin-top: 14px; }
+.pdp .prices .price { font-size: 1.875rem; }
+.pdp .was { font-size: var(--fs-lg); }
+.pdp .stock { max-width: 320px; }
+.pdp-buy { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 22px; }
+.pdp-buy .btn { min-height: 52px; font-size: var(--fs-md); }
+.pdp-buy .is-wide { grid-column: 1 / -1; }
+.pdp-more { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
+.pdp-more button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-sm); font-weight: 500; }
+.pdp-more button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pdp-more [aria-pressed="true"] .i { fill: var(--peach); }
+.pdp .qv-notes { margin-top: 10px; }
+.pdp-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(24px, 4.5vw, 60px); margin-top: clamp(32px, 5vw, 56px); padding-top: clamp(26px, 4vw, 40px); border-top: 1px solid var(--line-strong); }
+.pdp-info h2 { font-size: var(--fs-lg); margin-bottom: 10px; }
+.pdp-info p { white-space: pre-line; max-width: 65ch; }
+.article { margin-top: clamp(32px, 5vw, 56px); padding: clamp(24px, 4.5vw, 60px); background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); }
+.article > h2 { font-size: var(--fs-xl); }
+.article-lead { margin-top: 10px; max-width: 60ch; font-size: clamp(1.0625rem, 1rem + .4vw, 1.25rem); line-height: 1.75; white-space: pre-line; }
+.article-part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px clamp(24px, 4vw, 56px); margin-top: clamp(28px, 4vw, 48px); padding-top: clamp(28px, 4vw, 48px); border-top: 1px solid var(--line); }
+.article-part h3 { font-size: clamp(1.2rem, 1.1rem + .5vw, 1.5rem); }
+.article-part.no-title { grid-template-columns: minmax(0, 1fr); }
+.article-text { max-width: 65ch; font-size: 1.0625rem; line-height: 1.85; }
+.article-text > * + * { margin-top: 12px; }
+.article-text ul { display: grid; gap: 8px; }
+.article-text li { position: relative; padding-inline-start: 22px; }
+.article-text li::before { content: ''; position: absolute; inset-inline-start: 2px; top: .72em; width: 8px; height: 8px; border-radius: 50%; background: var(--peach); }
+.article-part.has-photo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.article-part.has-photo:nth-of-type(even) figure { order: 1; }
+.article-part figure { border-radius: var(--r-lg); overflow: hidden; background: var(--cream-deep); }
+.article-part figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.article-part.has-photo h3 { margin-bottom: 10px; }
+.pdp-feats { display: grid; gap: 9px; }
+.pdp-feats li { display: flex; gap: 10px; }
+.pdp-feats .i { margin-top: 4px; color: var(--sage-ink); }
+.pdp-specs { display: grid; }
+.pdp-specs div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; padding: 10px 12px; border-radius: var(--r-sm); }
+.pdp-specs div:nth-child(odd) { background: var(--cream-deep); }
+.pdp-specs dt { color: var(--muted); }
+.pdp-specs dd { font-weight: 500; }
+.buybar { display: none; }
+.full-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 6px; font-size: var(--fs-sm); font-weight: 700; color: var(--peach-ink); }
+html[lang="en"] .full-link { font-weight: 500; }
+.full-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Loading placeholders */
 .skel { pointer-events: none; }
@@ -599,6 +668,21 @@ html[lang="en"] .faq summary { font-weight: 500; }
   .slide-cta { margin-top: 18px; }
   .slide-cta .btn { flex: 1; padding-inline: 14px; font-size: var(--fs-sm); white-space: nowrap; }
   .hero-ctrl { inset-inline: 0; justify-content: center; bottom: 8px; }
+  .pdp { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .crumbs { padding-block: 6px; }
+  .crumbs > :nth-last-child(-n+2) { display: none; }
+  .gallery { position: static; }
+  .gal-item { aspect-ratio: 1 / .85; }
+  .gal-thumbs button { width: 60px; height: 60px; }
+  .pdp-info, .article-part, .article-part.has-photo { grid-template-columns: minmax(0, 1fr); }
+  .article-part.has-photo:nth-of-type(even) figure { order: 0; }
+  .article { margin-inline: calc(var(--gutter) * -1); border-inline: 0; border-radius: 0; padding-inline: var(--gutter); }
+  .buybar { position: fixed; z-index: 45; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px -14px rgba(45, 41, 38, .35); transition: transform .25s var(--ease), visibility .25s; }
+  .buybar:not(.is-on) { transform: translateY(100%); visibility: hidden; }
+  .buybar .price { font-size: 1.25rem; }
+  .buybar .btn { flex: 1; max-width: 240px; min-height: 48px; }
+  body:has(.buybar.is-on) > .toasts { bottom: 88px; }
+  body:has(.buybar) .footer { padding-bottom: 100px; }
   .trust li { gap: 10px; padding-inline: 12px 4px; }
   .trust .i { width: 26px; height: 26px; }
   .cats { gap: 18px 12px; }
@@ -657,6 +741,7 @@ html[lang="en"] .faq summary { font-weight: 500; }
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.500a2.400 2.400 0 1 1 3.500 2.100c-.8.4-1.200.9-1.200 1.900M12 16.500v.01"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="m8.300 10.800 7-4M8.300 13.200l7 4"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.500 2.500V11c0 5-3.500 8.300-7.500 10-4-1.700-7.500-5-7.500-10V5.500z"/><path d="m8.800 11.800 2.300 2.300 4.200-4.300"/></symbol>
     <symbol id="i-return" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/></symbol>
@@ -731,7 +816,7 @@ html[lang="en"] .faq summary { font-weight: 500; }
   </defs>
 </svg>
 
-<a class="skip" href="#main" data-t="skip"></a>
+<a class="skip" href="#main" data-action="skip" data-t="skip"></a>
 
 <!-- ================= UTILITY BAR ================= -->
 <div class="util">
@@ -777,8 +862,12 @@ html[lang="en"] .faq summary { font-weight: 500; }
   <nav class="nav" data-t-aria="departments"><div class="wrap"><ul id="nav"></ul></div></nav>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1" style="outline:none">
   <span id="top"></span>
+  <!-- ================= PRODUCT PAGE (address: #/p/ID) ================= -->
+  <div id="pdp" hidden></div>
+
+  <div id="home">
   <h1 class="sr-only" data-t="pageTitle"></h1>
 
   <!-- ================= HERO ================= -->
@@ -824,7 +913,7 @@ html[lang="en"] .faq summary { font-weight: 500; }
   <!-- ================= PROMO BANNERS ================= -->
   <section class="section wrap">
     <div class="promos" id="promos">
-      <article class="promo tone-peach" id="bundle"><div><p class="promo-tag" data-t="p1Tag"></p><h3 data-t="p1Title"></h3><p data-t="p1Text"></p>
+      <article class="promo tone-peach" id="bundle"><div><p class="promo-tag" data-t="p1Tag"></p><h3><a href="#/p/99" data-t="p1Title"></a></h3><p data-t="p1Text"></p>
         <div class="promo-buy"><button type="button" class="btn btn-ink" data-action="addBundle" id="bundleBtn"></button><span class="price" id="bundlePrice"></span></div></div>
         <svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-box"/></svg></article>
       <article class="promo tone-sage"><div><p class="promo-tag" data-t="p2Tag"></p><h3 data-t="p2Title"></h3><p data-t="p2Text"></p>
@@ -852,6 +941,7 @@ html[lang="en"] .faq summary { font-weight: 500; }
     <div class="head"><div><h2 data-t="brandsTitle"></h2><p data-t="brandsSub"></p></div></div>
     <ul class="brands" id="brands"></ul>
   </section>
+  </div>
 </main>
 
 <!-- ================= NEWSLETTER + FOOTER ================= -->
@@ -940,7 +1030,7 @@ const STORE = {
      Once set, products, prices, stock, promo code and shipping are read from the Sheet and
      replace the values in this file, and orders are saved to the Sheet.
      While this is empty the shop runs in demo mode and says so after checkout. */
-  endpoint: 'https://script.google.com/macros/s/AKfycbyQgInDtnLt7MLJR9EC58_cZ9bOG5gI2fNrUjk9srUg16uMaH38pTzpI2jb7g6Cjnq37g/exec',
+  endpoint: '',
 
   /* FLASH DEALS: null = ends every day at midnight Cairo time.
      Or a fixed end such as '2027-01-31T23:59:59+02:00' (the section hides afterwards). */
@@ -993,6 +1083,10 @@ const BRANDS = [
    rating    use 0 to hide it
    image     optional photo URL. Without it the illustration in "art" is shown.
    stockLeft pieces available. The cart will not let shoppers exceed it.
+   images    optional extra photos for the product page: ['images/1b.jpg', ...]
+   features  optional bullet points: [{ ar, en }, ...]
+   article   optional article: [{ title: { ar, en }, text: { ar, en }, image }, ...]
+   specs     optional table rows written as 'Label: value': [{ ar, en }, ...]
    dealQty   pieces set aside for the flash deal. The bar shows stockLeft out of dealQty.
    tags      best | new | top */
 const PRODUCTS = [
@@ -1039,7 +1133,8 @@ const PRODUCTS = [
 ];
 
 const BUNDLE = { id: 99, brand: 'Mumzstore', art: 'box', bg: 'mustard', price: 1499,
-  name: { ar: 'بوكس أساسيات الأم الجديدة', en: 'New Mom Essentials Box' }, options: [{ ar: '4 قطع', en: '4-piece box' }] };
+  name: { ar: 'بوكس أساسيات الأم الجديدة', en: 'New Mom Essentials Box' }, options: [{ ar: '4 قطع', en: '4-piece box' }],
+  desc: { ar: 'كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد أنيق.', en: 'Hospital bag and first-month essentials in one elegant box.' } };
 
 /* ==========================================================================
    B. INTERFACE TEXT   (functions are used where a number or price is inserted)
@@ -1078,6 +1173,8 @@ const TEXT = {
     demo: 'وضع تجريبي: لم يتم إرسال هذا الطلب. أضيفي رابط endpoint في إعدادات المتجر قبل الإطلاق.', demoNews: 'وضع تجريبي: لم يتم حفظ البريد الإلكتروني.',
     option: 'المقاس / الخيار', qty: 'الكمية', inStock: 'متوفر في المخزون', save: x => `وفّري ${x}`, noteShip: () => `توصيل خلال 24 إلى 48 ساعة، مجاناً من ${money(STORE.shipping.freeFrom)}`, noteReturn: () => `استرجاع مجاني خلال ${STORE.returnsDays} يوماً`,
     tAdded: 'تمت الإضافة إلى السلة', viewCart: 'عرض السلة', tMax: n => 'أقصى كمية متاحة: ' + arCount(n, 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة'), tWishOn: 'تم الحفظ في المفضلة', tWishOff: 'تمت الإزالة من المفضلة', tCopied: c => `تم نسخ الكود ${c}`, tNews: 'شكراً لاشتراكك في نشرة ممزستور', tAccount: 'تسجيل الدخول سيتوفر قريباً', tRemoved: 'تم حذف المنتج', undo: 'تراجع',
+    home: 'الرئيسية', crumbs: 'مسار الصفحة', buyNow: 'اشتري الآن', share: 'مشاركة المنتج', tLink: 'تم نسخ رابط المنتج', fullDetails: 'عرض كل التفاصيل', photoN: n => `الصورة ${n}`,
+    articleTitle: 'كل ما تحتاجين معرفته عن المنتج', readArticle: 'اقرئي عن المنتج', descTitle: 'وصف المنتج', featTitle: 'المميزات', specTitle: 'المواصفات', related: 'منتجات قد تعجبك', goneTitle: 'المنتج غير متوفر', goneText: 'ربما تم إيقافه أو تغيّر رابطه. تصفحي باقي المنتجات.',
     helpTitle: 'المساعدة',
     faq: () => [
       ['about', 'من نحن', TEXT.ar.about],
@@ -1119,6 +1216,8 @@ const TEXT = {
     demo: 'Demo mode: this order was not sent. Add your endpoint URL in the store settings before launch.', demoNews: 'Demo mode: this email was not saved.',
     option: 'Size / option', qty: 'Quantity', inStock: 'In stock', save: x => `Save ${x}`, noteShip: () => `Delivery in 24 to 48 hours, free from ${money(STORE.shipping.freeFrom)}`, noteReturn: () => `Free returns for ${STORE.returnsDays} days`,
     tAdded: 'Added to cart', viewCart: 'View cart', tMax: n => `Maximum available: ${n}`, tWishOn: 'Saved to wishlist', tWishOff: 'Removed from wishlist', tCopied: c => `Code ${c} copied`, tNews: 'Thanks for subscribing to Mumzstore', tAccount: 'Sign-in is coming soon', tRemoved: 'Item removed', undo: 'Undo',
+    home: 'Home', crumbs: 'Breadcrumb', buyNow: 'Buy now', share: 'Share product', tLink: 'Product link copied', fullDetails: 'View full details', photoN: n => `Photo ${n}`,
+    articleTitle: 'All about this product', readArticle: 'Read about it', descTitle: 'Description', featTitle: 'Features', specTitle: 'Specifications', related: 'You may also like', goneTitle: 'This product is not available', goneText: 'It may have been discontinued or its link may have changed. Browse our other products.',
     helpTitle: 'Help',
     faq: () => [
       ['about', 'About us', TEXT.en.about],
@@ -1144,6 +1243,7 @@ const icon = (name, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use 
 const money = n => { const v = n.toLocaleString('en-US'); return state.lang === 'ar' ? `${v}\u00A0ج.م` : `EGP\u00A0${v}`; };
 const offPct = p => p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
 const findProduct = id => id === BUNDLE.id ? BUNDLE : PRODUCTS.find(p => p.id === id);
+const productUrl = id => `#/p/${id}`;
 const maxQty = p => Math.min(p.stockLeft ?? STORE.maxPerItem, STORE.maxPerItem);
 const picture = (p, cls = '') => p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" data-art="${esc(p.art)}" class="${cls}">` : `<svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${p.art}"/></svg>`;
 
@@ -1222,6 +1322,7 @@ function applyLanguage() {
   $('search').value = state.query; $('searchClear').hidden = !state.query; closeSuggest();
   renderSlides(); renderNav(); renderAutoBtn(); renderCart(); renderWishCount();
   if (ready) { renderFlash(); renderList(); }
+  renderPdp();
 }
 
 function renderNav() {
@@ -1260,19 +1361,20 @@ const ratingHTML = p => !p.rating ? '' : `<span class="rating"><svg aria-hidden=
 const pricesHTML = p => `<span class="sr-only">${esc(t('nowPrice'))}</span><span class="price">${money(p.price)}</span>${offPct(p) ? `<span class="sr-only">${esc(t('oldPrice'))}</span><span class="was">${money(p.oldPrice)}</span>` : ''}`;
 const wishAttrs = p => `data-action="wish" data-id="${p.id}" aria-pressed="${state.wish.has(p.id)}" aria-label="${esc(t('wishAdd'))}: ${esc(L(p.name))}"`;
 
+const stockHTML = p => p.stockLeft > 0 ? `<div class="stock"><p>${esc(t('left', p.stockLeft))}</p><div class="bar"><i style="width:${Math.min(100, p.stockLeft / p.dealQty * 100)}%"></i></div></div>` : '';
 function cardHTML(p, i, isFlash) {
   const name = esc(L(p.name)), off = offPct(p);
   return `
   <article class="card" style="--n:${i}">
     ${off ? `<span class="off"><bdi dir="ltr">-${off}%</bdi></span>` : ''}
     <button type="button" class="wish" ${wishAttrs(p)}>${icon('heart')}</button>
-    <button type="button" class="card-media bg-${p.bg}" data-action="quick" data-id="${p.id}" aria-label="${esc(t('quick'))}: ${name}">${picture(p)}<span class="peek">${icon('eye', 'i-sm')}${esc(t('quick'))}</span></button>
+    <div class="card-media bg-${p.bg}">${picture(p)}<a class="card-link" href="${productUrl(p.id)}" tabindex="-1" aria-hidden="true"></a><button type="button" class="peek" data-action="quick" data-id="${p.id}" aria-label="${esc(t('quick'))}: ${name}">${icon('eye', 'i-sm')}${esc(t('quick'))}</button></div>
     <div class="card-body">
       <div class="card-meta"><span class="brand">${esc(p.brand)}</span>${ratingHTML(p)}</div>
-      <h3 class="card-title"><button type="button" data-action="quick" data-id="${p.id}">${name}</button></h3>
+      <h3 class="card-title"><a href="${productUrl(p.id)}">${name}</a></h3>
       <div class="card-foot">
         <div class="prices">${pricesHTML(p)}</div>
-        ${isFlash && p.stockLeft > 0 ? `<div class="stock"><p>${esc(t('left', p.stockLeft))}</p><div class="bar"><i style="width:${Math.min(100, p.stockLeft / p.dealQty * 100)}%"></i></div></div>` : ''}
+        ${isFlash ? stockHTML(p) : ''}
         <button type="button" class="btn ${isFlash ? 'btn-peach' : 'btn-soft'} btn-block" data-action="add" data-id="${p.id}"${maxQty(p) < 1 ? ` disabled>${esc(t('soldOut'))}` : ` aria-label="${esc(t('add'))}: ${name}">${esc(t('add'))}`}</button>
       </div>
     </div>
@@ -1306,6 +1408,7 @@ function renderList(animate) {
 }
 
 function setView(patch, scroll = true) {
+  showHome();
   Object.assign(state, { category: 'all', filter: 'all', query: '', brand: '', wishOnly: false }, patch);
   $('search').value = state.query; $('searchClear').hidden = !state.query;
   closeSuggest(); renderNav(); renderList(true);
@@ -1327,7 +1430,7 @@ function renderSuggest() {
   let n = 0;
   $('suggest').innerHTML = cats.length + items.length === 0 ? `<p class="suggest-empty">${esc(t('noSuggest', q))}</p>`
     : cats.map(c => row(n++, `data-action="category" data-id="${c.id}"`, `<span class="thumb bg-${c.bg}">${picture(c)}</span><span class="grow"><b>${esc(L(c.name))}</b><small>${esc(t('inCat'))}</small></span>${icon('chev', 'i-sm flip')}`)).join('')
-    + items.map(p => row(n++, `data-action="quick" data-id="${p.id}"`, `<span class="thumb bg-${p.bg}">${picture(p)}</span><span class="grow"><b>${esc(L(p.name))}</b><small>${esc(p.brand)}</small></span><span class="price">${money(p.price)}</span>`)).join('')
+    + items.map(p => row(n++, `data-action="product" data-id="${p.id}"`, `<span class="thumb bg-${p.bg}">${picture(p)}</span><span class="grow"><b>${esc(L(p.name))}</b><small>${esc(p.brand)}</small></span><span class="price">${money(p.price)}</span>`)).join('')
     + row(n++, 'data-action="submitSearch"', esc(t('seeAll', q)), 'suggest-all');
   $('suggest').hidden = false; pick = -1;
   $('search').setAttribute('aria-expanded', 'true'); $('search').removeAttribute('aria-activedescendant');
@@ -1353,7 +1456,7 @@ function showSlide(i) {
 }
 function renderAutoBtn() { $('autoBtn').innerHTML = icon(autoplay ? 'pause' : 'play'); $('autoBtn').setAttribute('aria-label', t(autoplay ? 'pause' : 'play')); }
 let auto;
-function restartAuto() { clearInterval(auto); auto = setInterval(() => { if (autoplay && !hold && !document.hidden && !document.querySelector('dialog[open]')) showSlide(slide + 1); }, 6000); }
+function restartAuto() { clearInterval(auto); auto = setInterval(() => { if (autoplay && !hold && pdpId === null && !document.hidden && !document.querySelector('dialog[open]')) showSlide(slide + 1); }, 6000); }
 
 /* ==========================================================================
    G. FLASH DEAL COUNTDOWN
@@ -1378,32 +1481,130 @@ function tick() {
 /* ==========================================================================
    H. QUICK VIEW
    ========================================================================== */
-let qv = null;
+/* Quick view and the product page share these controls. Each keeps its own choice in "buy". */
+const buy = { qv: null, pdp: null };
+const optionsHTML = (p, where) => p.options.length < 2 ? '' : `<fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div>${p.options.map((o, i) => `<label><input type="radio" name="opt-${where}" value="${i}"${i === buy[where].opt ? ' checked' : ''}><span>${esc(L(o))}</span></label>`).join('')}</div></fieldset>`;
+const stepperHTML = (p, where) => { const q = buy[where].qty; return `<div class="stepper" role="group" aria-label="${esc(t('qty'))}"><button type="button" data-action="buyQty" data-id="-1" aria-label="${esc(t('minus'))}"${q <= 1 ? ' disabled' : ''}>${icon('minus', 'i-sm')}</button><output aria-live="polite">${q}</output><button type="button" data-action="buyQty" data-id="1" aria-label="${esc(t('plus'))}"${q >= maxQty(p) ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div>`; };
+const buyBtnHTML = (p, cls = '') => `<button type="button" class="btn btn-peach ${cls}" data-action="buyAdd"${maxQty(p) < 1 ? ' disabled' : ''}>${esc(t(maxQty(p) < 1 ? 'soldOut' : 'add'))}</button>`;
+const notesHTML = p => `<ul class="qv-notes">${maxQty(p) < 1 ? '' : `<li>${icon('check')}${esc(p.stockLeft != null && p.stockLeft <= 5 ? t('left', p.stockLeft) : t('inStock'))}</li>`}<li>${icon('truck')}${esc(t('noteShip'))}</li><li>${icon('return')}${esc(t('noteReturn'))}</li></ul>`;
+const saveHTML = p => offPct(p) ? `<span class="save">${esc(t('save', money(p.oldPrice - p.price)))}</span>` : '';
 function openQuick(id) {
   const p = findProduct(id);
   if (!p) return;
-  qv = { id, opt: 0, qty: 1 };
+  buy.qv = { id, opt: 0, qty: 1 };
   $('qvBody').innerHTML = `
-    <div class="qv">
+    <div class="qv" data-buy="qv">
       <button type="button" class="icon-btn qv-close" data-action="close" aria-label="${esc(t('close'))}">${icon('close')}</button>
       <div class="qv-media bg-${p.bg}">${picture(p)}${offPct(p) ? `<span class="off"><bdi dir="ltr">-${offPct(p)}%</bdi></span>` : ''}</div>
       <div class="qv-body">
         <div class="qv-top"><span class="brand">${esc(p.brand)}</span>${ratingHTML(p)}</div>
         <h2 id="qvTitle">${esc(L(p.name))}</h2>
-        <div class="prices">${pricesHTML(p)}${offPct(p) ? `<span class="save">${esc(t('save', money(p.oldPrice - p.price)))}</span>` : ''}</div>
+        <div class="prices">${pricesHTML(p)}${saveHTML(p)}</div>
         <p class="qv-desc">${esc(L(p.desc))}</p>
-        <fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div>${p.options.map((o, i) => `<label><input type="radio" name="opt" value="${i}"${i ? '' : ' checked'}><span>${esc(L(o))}</span></label>`).join('')}</div></fieldset>
-        <div class="qv-buy">
-          <div class="stepper" role="group" aria-label="${esc(t('qty'))}"><button type="button" data-action="qvQty" data-id="-1" id="qvMinus" aria-label="${esc(t('minus'))}" disabled>${icon('minus', 'i-sm')}</button><output id="qvQty" aria-live="polite">1</output><button type="button" data-action="qvQty" data-id="1" id="qvPlus" aria-label="${esc(t('plus'))}"${maxQty(p) < 2 ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div>
-          <button type="button" class="btn btn-peach" data-action="qvAdd"${maxQty(p) < 1 ? ' disabled' : ''}>${esc(t(maxQty(p) < 1 ? 'soldOut' : 'add'))}</button>
-          <button type="button" class="icon-btn qv-wish" ${wishAttrs(p)}>${icon('heart')}</button>
-        </div>
-        <ul class="qv-notes">${maxQty(p) < 1 ? '' : `<li>${icon('check')}${esc(p.stockLeft != null && p.stockLeft <= 5 ? t('left', p.stockLeft) : t('inStock'))}</li>`}<li>${icon('truck')}${esc(t('noteShip'))}</li><li>${icon('return')}${esc(t('noteReturn'))}</li></ul>
+        ${optionsHTML(p, 'qv')}
+        <div class="qv-buy">${stepperHTML(p, 'qv')}${buyBtnHTML(p)}<button type="button" class="icon-btn qv-wish" ${wishAttrs(p)}>${icon('heart')}</button></div>
+        <a class="full-link" href="${productUrl(p.id)}">${esc(t('fullDetails'))}${icon('chev', 'i-sm flip')}</a>
+        ${notesHTML(p)}
       </div>
     </div>`;
   openDialog('quickView');
   $('qvBody').scrollTop = 0;
 }
+
+/* ==========================================================================
+   H2. PRODUCT PAGE   (each product has its own address: #/p/ID)
+   ========================================================================== */
+/* Article text: every new line is a paragraph, and lines starting with - or • become a list */
+function articleText(text) {
+  let html = '', list = [];
+  const flush = () => { if (list.length) html += `<ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; list = []; };
+  text.split('\n').map(x => x.trim()).filter(Boolean).forEach(x => { const m = /^[-•*]\s*(.+)/.exec(x); if (m) list.push(m[1]); else { flush(); html += `<p>${esc(x)}</p>`; } });
+  flush();
+  return html;
+}
+const articlePart = a => {
+  const title = L(a.title) && `<h3>${esc(L(a.title))}</h3>`, body = `<div class="article-text">${articleText(L(a.text))}</div>`;
+  return a.image ? `<section class="article-part has-photo"><figure><img src="${esc(a.image)}" alt="" loading="lazy" data-photo></figure><div>${title}${body}</div></section>`
+    : `<section class="article-part${title ? '' : ' no-title'}">${title}${body}</section>`;
+};
+let pdpId = null, homeY = 0, barWatch = null;
+function renderPdp() {
+  const box = $('pdp');
+  if (pdpId === null) return;
+  const p = findProduct(pdpId), gone = !p || p.off;
+  if (!ready) { box.innerHTML = `<div class="wrap" style="padding-top:24px"><div class="pdp skel"><div class="card-media" style="border-radius:var(--r-xl)"></div><div><div class="skel-line" style="width:30%"></div><div class="skel-line" style="height:30px"></div><div class="skel-line" style="width:50%"></div><div class="skel-line" style="height:120px"></div></div></div></div>`; return; }
+  if (gone) {
+    box.innerHTML = `<div class="wrap section"><div class="empty"><svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-duck"/></svg><h3>${esc(t('goneTitle'))}</h3><p>${esc(t('goneText'))}</p><button type="button" class="btn btn-peach" data-action="category" data-id="all">${esc(t('emptyBtn'))}</button></div></div>`;
+    return;
+  }
+  if (buy.pdp?.id !== p.id || !p.options[buy.pdp.opt]) buy.pdp = { id: p.id, opt: 0, qty: 1 };
+  buy.pdp.qty = Math.max(1, Math.min(buy.pdp.qty, maxQty(p)));
+  const cat = CATEGORIES.find(c => c.id === p.category), sold = maxQty(p) < 1, isBundle = p === BUNDLE;
+  const photos = [p.image, ...(p.images || [])].filter(Boolean);
+  const pics = photos.length ? photos.map((image, i) => ({ image, art: p.art, alt: `${L(p.name)}, ${t('photoN', i + 1)}` })) : [p];
+  const specs = (p.specs || []).map(L).map(x => { const at = x.indexOf(':'); return at < 1 ? [x, ''] : [x.slice(0, at).trim(), x.slice(at + 1).trim()]; });
+  const others = PRODUCTS.filter(x => x.id !== p.id);
+  const score = x => (x.category === p.category ? 2 : 0) + (x.brand === p.brand ? 1 : 0);
+  const related = others.map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]);
+  const desc = L(p.desc || { ar: '', en: '' });
+  document.title = `${L(p.name)} | ${state.lang === 'ar' ? 'ممزستور' : 'Mumzstore'}`;
+  box.innerHTML = `
+    <div class="wrap">
+      <nav class="crumbs" aria-label="${esc(t('crumbs'))}"><button type="button" data-action="home">${esc(t('home'))}</button>${icon('chev', 'i-sm flip')}${cat ? `<button type="button" data-action="category" data-id="${cat.id}">${esc(L(cat.name))}</button>${icon('chev', 'i-sm flip')}` : ''}<span aria-current="page">${esc(L(p.name))}</span></nav>
+      <article class="pdp" data-buy="pdp">
+        <div class="gallery">
+          <div class="gal-frame bg-${photos.length ? 'white' : p.bg}">${offPct(p) ? `<span class="off"><bdi dir="ltr">-${offPct(p)}%</bdi></span>` : ''}
+            <div class="gal-track"${pics.length > 1 ? ` tabindex="0" role="group" aria-label="${esc(L(p.name))}"` : ''}>${pics.map(x => `<div class="gal-item">${picture(x).replace('alt=""', () => `alt="${esc(x.alt || '')}"`)}</div>`).join('')}</div></div>
+          ${pics.length > 1 ? `<div class="gal-thumbs">${pics.map((x, i) => `<button type="button" data-action="photo" data-id="${i}" aria-current="${!i}" aria-label="${esc(t('photoN', i + 1))}">${picture(x)}</button>`).join('')}</div>` : ''}
+        </div>
+        <div>
+          <div class="pdp-top">${BRANDS.some(b => b.name === p.brand) ? `<button type="button" class="brand" data-action="brand" data-id="${esc(p.brand)}">${esc(p.brand)}</button>` : `<span class="brand">${esc(p.brand)}</span>`}${ratingHTML(p)}</div>
+          <h1>${esc(L(p.name))}</h1>
+          <div class="prices">${pricesHTML(p)}${saveHTML(p)}</div>
+          ${p.flash && flashOn() ? stockHTML(p) : ''}
+          ${optionsHTML(p, 'pdp')}
+          <div class="pdp-buy">${stepperHTML(p, 'pdp')}${buyBtnHTML(p)}${sold ? '' : `<button type="button" class="btn btn-ink is-wide" data-action="buyNow">${esc(t('buyNow'))}</button>`}</div>
+          <div class="pdp-more">${isBundle ? '' : `<button type="button" ${wishAttrs(p)}>${icon('heart')}<span>${esc(t('wishlist'))}</span></button>`}<button type="button" data-action="share">${icon('share')}${esc(t('share'))}</button>${p.article?.length ? `<button type="button" data-action="article">${icon('down')}${esc(t('readArticle'))}</button>` : ''}</div>
+          ${notesHTML(p)}
+        </div>
+        <div class="buybar"><span class="price">${money(p.price)}</span>${buyBtnHTML(p)}</div>
+      </article>
+      ${p.article?.length ? `<article class="article" id="article"><h2>${esc(t('articleTitle'))}</h2>${desc ? `<p class="article-lead">${esc(desc)}</p>` : ''}${p.article.map(articlePart).join('')}</article>` : ''}
+      <div class="pdp-info"${(desc && !p.article?.length) || p.features?.length || specs.length ? '' : ' hidden'}>
+        ${desc && !p.article?.length ? `<section><h2>${esc(t('descTitle'))}</h2><p>${esc(desc)}</p></section>` : ''}
+        ${p.features?.length ? `<section><h2>${esc(t('featTitle'))}</h2><ul class="pdp-feats">${p.features.map(f => `<li>${icon('check')}<span>${esc(L(f))}</span></li>`).join('')}</ul></section>` : ''}
+        ${specs.length ? `<section><h2>${esc(t('specTitle'))}</h2><dl class="pdp-specs">${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
+      </div>
+      ${related.length ? `<section class="section" style="margin-top:20px"><div class="head"><h2>${esc(t('related'))}</h2></div><div class="grid">${related.map((x, i) => cardHTML(x, i, false)).join('')}</div></section>` : ''}
+    </div>`;
+  const track = box.querySelector('.gal-track'), thumbs = [...box.querySelectorAll('.gal-thumbs button')];
+  if (thumbs.length) track.addEventListener('scroll', () => { const n = Math.round(Math.abs(track.scrollLeft) / track.clientWidth); thumbs.forEach((b, i) => b.setAttribute('aria-current', i === n)); }, { passive: true });
+  /* On phones, a buy bar appears once the main button has scrolled out of view above */
+  barWatch?.disconnect();
+  barWatch = new IntersectionObserver(([e]) => box.querySelector('.buybar')?.classList.toggle('is-on', !e.isIntersecting), { rootMargin: '-125px 0px 100000px 0px' });
+  barWatch.observe(box.querySelector('.pdp-buy'));
+}
+/* Reads the address bar and shows either the product page or the store */
+function route() {
+  const id = /^#\/p\/(\d+)$/.exec(location.hash)?.[1], was = pdpId;
+  pdpId = id ? +id : null;
+  if (pdpId === was) return;
+  if (was === null) homeY = scrollY;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  closeSuggest();
+  $('home').hidden = pdpId !== null; $('pdp').hidden = pdpId === null;
+  if (pdpId !== null) { buy.pdp = null; renderPdp(); scrollTo({ top: 0, behavior: 'instant' }); if (ready) $('main').focus({ preventScroll: true }); return; }
+  $('pdp').innerHTML = ''; barWatch?.disconnect(); document.title = t('pageTitle');
+  const anchor = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  requestAnimationFrame(() => { if (anchor) anchor.scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: homeY, behavior: 'instant' }); });
+}
+/* Leaves the product page before jumping to a store section */
+function showHome() {
+  if (pdpId === null) return;
+  history.pushState(null, '', location.pathname + location.search);
+  pdpId = null; $('pdp').innerHTML = ''; barWatch?.disconnect(); $('pdp').hidden = true; $('home').hidden = false; document.title = t('pageTitle');
+}
+addEventListener('hashchange', route);
 
 /* ==========================================================================
    I. CART, PROMO CODE AND WISHLIST
@@ -1446,14 +1647,14 @@ function renderCart() {
       : state.cart.map(i => {
         const p = findProduct(i.id), key = lineKey(i), name = esc(L(p.name));
         return `<div class="line"><span class="thumb bg-${p.bg}">${picture(p)}</span><div>
-          <div class="line-top"><div><h3>${name}</h3><small>${esc(p.brand)} · ${esc(L(p.options[i.opt]))}</small></div><button type="button" class="icon-btn" data-action="removeLine" data-key="${key}" aria-label="${esc(t('remove'))}: ${name}">${icon('trash')}</button></div>
+          <div class="line-top"><div><h3><a href="${productUrl(i.id)}">${name}</a></h3><small>${esc(p.brand)} · ${esc(L(p.options[i.opt]))}</small></div><button type="button" class="icon-btn" data-action="removeLine" data-key="${key}" aria-label="${esc(t('remove'))}: ${name}">${icon('trash')}</button></div>
           <div class="line-end"><div class="stepper" role="group" aria-label="${esc(t('qty'))}: ${name}"><button type="button" data-action="lessLine" data-key="${key}" aria-label="${esc(t('minus'))}">${icon('minus', 'i-sm')}</button><output>${i.qty}</output><button type="button" data-action="moreLine" data-key="${key}" aria-label="${esc(t('plus'))}"${inCart(i.id) >= maxQty(p) ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div><span class="price">${money(p.price * i.qty)}</span></div>
         </div></div>`;
       }).join('');
   });
 }
 
-function addToCart(id, opt = 0, qty = 1) {
+function addToCart(id, opt = 0, qty = 1, quiet = false) {
   const p = findProduct(id);
   if (!p) return false;
   const room = maxQty(p) - inCart(id), n = Math.min(qty, room);
@@ -1461,7 +1662,7 @@ function addToCart(id, opt = 0, qty = 1) {
   const line = state.cart.find(i => i.id === id && i.opt === opt);
   if (line) line.qty += n; else state.cart.push({ id, opt, qty: n });
   renderCart(); save();
-  toast(n < qty ? t('tMax', maxQty(p)) : t('tAdded'), { label: t('viewCart'), run: () => openDialog('cart') });
+  if (!quiet) toast(n < qty ? t('tMax', maxQty(p)) : t('tAdded'), { label: t('viewCart'), run: () => openDialog('cart') });
   return true;
 }
 function changeLine(key, d) {
@@ -1513,7 +1714,7 @@ function applyCatalog(c, redraw = true) {
   const b = c.products.find(p => p.id === BUNDLE.id), set = c.settings;
   if (state.promo && set.promo.code !== STORE.promo.code) state.promo = false;
   PRODUCTS.splice(0, PRODUCTS.length, ...c.products.filter(p => p !== b));
-  if (b) Object.assign(BUNDLE, { price: b.price, oldPrice: b.oldPrice, stockLeft: b.stockLeft, name: b.name, options: b.options });
+  if (b) Object.assign(BUNDLE, b);
   BUNDLE.off = !b;
   Object.assign(STORE, { promo: set.promo, shipping: set.shipping, returnsDays: set.returnsDays, flashEndsAt: set.flashEndsAt });
   if (!redraw) return;
@@ -1604,14 +1805,30 @@ const ACTIONS = {
   category(el) { closeAll(); setView({ category: el.dataset.id }); },
   brand(el) { setView({ brand: el.dataset.id }); },
   showWishlist() { setView({ wishOnly: true }); },
-  deals() { closeAll(); goTo('flash'); },
-  filter(el) { state.filter = el.dataset.id; keepFocus($('tabs'), () => renderList(true)); if (el.dataset.scroll) goTo('products'); },
+  deals() { closeAll(); showHome(); goTo('flash'); },
+  filter(el) { showHome(); state.filter = el.dataset.id; keepFocus($('tabs'), () => renderList(true)); if (el.dataset.scroll) goTo('products'); },
   dropFilter(el) { const k = el.dataset.id; setView({ category: state.category, filter: state.filter, query: state.query, brand: state.brand, wishOnly: state.wishOnly, [k]: k === 'category' ? 'all' : k === 'wishOnly' ? false : '' }, false); $('products').focus({ preventScroll: true }); },
   clearSearch() { $('search').value = ''; closeSuggest(); $('searchClear').hidden = true; if (state.query) setView({}, false); $('search').focus(); },
   submitSearch,
   quick(el) { closeSuggest(); openQuick(+el.dataset.id); },
-  qvQty(el) { const p = findProduct(qv.id), max = p ? maxQty(p) : 1; qv.qty = Math.min(max, Math.max(1, qv.qty + +el.dataset.id)); $('qvQty').textContent = qv.qty; $('qvMinus').disabled = qv.qty <= 1; $('qvPlus').disabled = qv.qty >= max; },
-  qvAdd() { const { id, opt, qty } = qv; $('quickView').close(); addToCart(id, opt, qty); },
+  buyQty(el) {
+    const root = el.closest('[data-buy]'), b = buy[root.dataset.buy], p = findProduct(b.id), max = p ? maxQty(p) : 1;
+    b.qty = Math.max(1, Math.min(max, b.qty + +el.dataset.id));
+    const [minus, plus] = root.querySelectorAll('[data-action="buyQty"]');
+    root.querySelector('.stepper output').textContent = b.qty; minus.disabled = b.qty <= 1; plus.disabled = b.qty >= max;
+  },
+  buyAdd(el) { const where = el.closest('[data-buy]').dataset.buy, { id, opt, qty } = buy[where]; if (where === 'qv') $('quickView').close(); addToCart(id, opt, qty); },
+  buyNow() { const { id, opt, qty } = buy.pdp; if (addToCart(id, opt, qty, true) || inCart(id)) openCheckout(); },
+  product(el) { closeSuggest(); $('search').blur(); location.hash = productUrl(el.dataset.id); },
+  photo(el) { const track = document.querySelector('.gal-track'), item = track.children[el.dataset.id]; track.scrollBy({ left: item.getBoundingClientRect().left - track.getBoundingClientRect().left, behavior: 'smooth' }); },
+  async share() {
+    const p = findProduct(pdpId), url = location.href;
+    try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: L(p.name), url }); else { await navigator.clipboard.writeText(url); toast(t('tLink')); } }
+    catch (e) { /* the shopper closed the share sheet */ }
+  },
+  article() { goTo('article'); },
+  skip(el, e) { e.preventDefault(); $('main').focus(); },
+  home() { setView({}, false); scrollTo({ top: 0 }); },
   wish(el) { toggleWish(+el.dataset.id); },
   add(el) {
     if (!addToCart(+el.dataset.id)) return;
@@ -1643,7 +1860,10 @@ document.addEventListener('click', e => {
 });
 
 /* A photo that fails to load is replaced by the product's illustration */
-document.addEventListener('error', e => { if (e.target.dataset?.art) e.target.outerHTML = picture({ art: e.target.dataset.art }); }, true);
+document.addEventListener('error', e => {
+  if (e.target.dataset?.photo !== undefined) { const part = e.target.closest('.article-part'); part.classList.remove('has-photo'); part.querySelector('figure').remove(); part.classList.add('no-title'); }
+  if (e.target.dataset?.art) e.target.outerHTML = picture({ art: e.target.dataset.art });
+}, true);
 $('search').addEventListener('input', renderSuggest);
 $('search').addEventListener('focus', () => { if ($('search').value.trim() && $('search').value.trim() !== state.query) renderSuggest(); });
 $('search').addEventListener('keydown', e => {
@@ -1654,7 +1874,7 @@ $('search').addEventListener('keydown', e => {
 $('searchForm').addEventListener('focusout', e => { if (e.relatedTarget && !$('searchForm').contains(e.relatedTarget)) closeSuggest(); });
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); submitSearch(); });
 $('sort').addEventListener('change', () => renderList(true));
-$('qvBody').addEventListener('change', e => { if (e.target.name === 'opt') qv.opt = +e.target.value; });
+document.addEventListener('change', e => { const where = /^opt-(\w+)$/.exec(e.target.name || '')?.[1]; if (where) buy[where].opt = +e.target.value; });
 $('promoForm').addEventListener('submit', e => {
   e.preventDefault();
   const ok = !!STORE.promo.code && $('promoInput').value.trim().toUpperCase() === STORE.promo.code;
@@ -1698,7 +1918,8 @@ applyLanguage(); tick(); setInterval(tick, 1000); restartAuto();
    On a first visit with a connected Sheet, wait for the Sheet instead. */
 const fresh = loadCatalog();
 Promise.race([catalogText || !STORE.endpoint ? document.fonts?.ready : fresh, new Promise(r => setTimeout(r, catalogText || !STORE.endpoint ? 600 : 6000))])
-  .then(() => { ready = true; renderFlash(); renderList(true); });
+  .then(() => { ready = true; renderFlash(); renderList(true); renderPdp(); });
+route();
 </script>
 </body>
 </html>
