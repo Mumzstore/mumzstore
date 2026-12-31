@@ -495,6 +495,19 @@ dialog[open]::backdrop { opacity: 1; }
 .stepper button:disabled { opacity: .3; cursor: not-allowed; }
 .stepper output { min-width: 26px; text-align: center; font-weight: 400; font-variant-numeric: tabular-nums; }
 
+/* Offer window */
+#offer { --w: 440px; background: var(--tile); }
+#offer .modal-scroll { display: flex; flex-direction: column; }
+.offer-copy { position: relative; z-index: 1; background: var(--petal); padding: 44px 28px calc(28px + var(--scallop)); text-align: center; }
+.offer-copy h2 { font-size: 1.5rem; }
+.offer-copy .big { display: block; margin-block: 2px 4px; font-family: var(--display-en); font-size: clamp(5rem, 24vw, 6.75rem); line-height: 1; }
+.offer-copy .solo { display: block; font-size: 2.125rem; padding-block: 10px; }
+.offer-code { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 14px; padding-inline: 18px; border: 1px dashed var(--wine); border-radius: var(--r); font-size: var(--fs-sm); color: var(--wine); }
+.offer-code b { font-size: 1.0625rem; letter-spacing: .06em; }
+.offer-copy .btn { min-height: 52px; margin-top: 14px; }
+.offer-pic { flex: 1 0 auto; height: clamp(170px, 36vh, 330px); margin-top: calc(var(--scallop) * -1); }
+.offer-pic img:not(.is-scene) { padding: 26px 20px 16px; }
+
 /* Cart */
 .bar { height: 2px; background: var(--line); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--wine); transition: width .45s var(--ease); }
@@ -937,6 +950,8 @@ dialog[open]::backdrop { opacity: 1; }
   <div class="faq" id="faq"></div>
 </div></dialog>
 
+<dialog class="modal" id="offer" aria-labelledby="offerTitle"><div class="modal-scroll" id="offerBody"></div></dialog>
+
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 <script>
@@ -967,6 +982,9 @@ const STORE = {
   /* SELECTED OFFERS: null = no countdown.
      Or a fixed end such as '2027-01-31T23:59:59+02:00' (the section hides afterwards). */
   flashEndsAt: null,
+
+  /* OFFER WINDOW: filled from the Sheet (settings tab). null = never shown. */
+  popup: null,
 
   /* Mobile wallet transfers: filled from the Sheet (settings tab). null = cash on delivery only. */
   wallet: null
@@ -1062,7 +1080,7 @@ const PRODUCTS = [
     options: [{ ar: 'أزرق', en: 'Blue' }, { ar: 'وردي', en: 'Pink' }] }
 ];
 
-const BUNDLE = { id: 99, brand: 'Mumzstore', art: 'box', price: 1499, image: 'https://m.media-amazon.com/images/I/71oCGD2eycL._AC_UL480_FMwebp_QL65_.jpg',
+const BUNDLE = { id: 99, brand: 'Mumzstore', art: 'box', price: 1499, image: 'https://i.ibb.co/BV9fs3yP/a1b0618f-2284-4a01-9501-fd9f89f84f6b.webp',
   name: { ar: 'بوكس أساسيات الأم الجديدة', en: 'New Mom Essentials Box' }, options: [{ ar: '4 قطع', en: '4-piece box' }],
   desc: { ar: 'كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد.', en: 'Hospital bag and first-month essentials in one box.' } };
 
@@ -1103,12 +1121,12 @@ const TEXT = {
     demo: 'وضع تجريبي: لم يتم إرسال هذا الطلب. أضيفي رابط endpoint في إعدادات المتجر قبل الإطلاق.', demoNews: 'وضع تجريبي: لم يتم حفظ البريد الإلكتروني.',
     option: 'المقاس / الخيار', qty: 'الكمية', inStock: 'متوفر في المخزون', save: x => `وفّري ${x}`, noteShip: () => `توصيل خلال ${STORE.delivery.from} إلى ${STORE.delivery.to} أيام، مجاناً من ${money(STORE.shipping.freeFrom)}`,
     tAdded: 'تمت الإضافة إلى السلة', viewCart: 'عرض السلة', tMax: n => 'أقصى كمية متاحة: ' + arCount(n, 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة'), tWishOn: 'تم الحفظ في المفضلة', tWishOff: 'تمت الإزالة من المفضلة', tCopied: c => `تم نسخ الكود ${c}`, tNews: 'شكراً لاشتراكك في نشرة ممزستور', tRemoved: 'تم حذف المنتج', undo: 'تراجع',
-    home: 'الرئيسية', crumbs: 'مسار الصفحة', buyNow: 'اشتري الآن', share: 'مشاركة المنتج', tLink: 'تم نسخ رابط المنتج', fullDetails: 'عرض كل التفاصيل', photoN: n => `الصورة ${n}`, photoPrev: 'الصورة السابقة', photoNext: 'الصورة التالية',
+    home: 'الرئيسية', crumbs: 'مسار الصفحة', buyNow: 'اشتري الآن', share: 'مشاركة المنتج', tLink: 'تم نسخ رابط المنتج', fullDetails: 'عرض كل التفاصيل', photoN: n => `الصورة ${n}`, photoPrev: 'الصورة السابقة', photoNext: 'الصورة التالية', offerLead: 'لكِ خصم', offerOn: 'على طلبك', offerCode: 'كود الخصم', offerUse: 'استخدمي الخصم', offerShop: 'تسوقي الآن', tPromo: n => `تم تفعيل خصم ${n}% على طلبك`,
     articleTitle: 'كل ما تحتاجين معرفته عن المنتج', readArticle: 'اقرئي عن المنتج', descTitle: 'وصف المنتج', featTitle: 'المميزات', specTitle: 'المواصفات', related: 'منتجات قد تعجبك', goneTitle: 'المنتج غير متوفر', goneText: 'ربما تم إيقافه أو تغيّر رابطه. تصفحي باقي المنتجات.',
     helpTitle: 'المساعدة',
     faq: () => [
       ['about', 'من نحن', TEXT.ar.about],
-      ['shipping', 'الشحن والتوصيل', `نوصل الطلبات خلال ${STORE.delivery.from} إلى ${STORE.delivery.to} أيام. رسوم الشحن ${money(STORE.shipping.fee)}، والشحن مجاني للطلبات من ${money(STORE.shipping.freeFrom)}. الاستبدال متاح خلال ${STORE.exchangeDays} يوماً.`],
+      ['shipping', 'الشحن والتوصيل', `نوصل الطلبات خلال ${STORE.delivery.from} إلى ${STORE.delivery.to} أيام. رسوم الشحن ${money(STORE.shipping.fee)}، والشحن مجاني للطلبات من ${money(STORE.shipping.freeFrom)}. الاستبدال متاح خلال ${arCount(STORE.exchangeDays, 'يوم واحد', 'يومين', 'أيام', 'يوماً')}.`],
       ['faq', 'كيف أدفع؟', STORE.wallet ? 'نقداً عند استلام الطلب، أو بالتحويل على محفظة إلكترونية مع إرفاق صورة التحويل.' : 'الدفع نقداً عند استلام الطلب.'],
       ['promo', 'كيف أستخدم كود الخصم؟', `أضيفي منتجاتك إلى السلة، ثم اكتبي الكود ${STORE.promo.code} واضغطي "تطبيق".`],
       ['contact', 'كيف أتواصل معكم؟', `راسلينا على ${STORE.email}`]]
@@ -1145,12 +1163,12 @@ const TEXT = {
     demo: 'Demo mode: this order was not sent. Add your endpoint URL in the store settings before launch.', demoNews: 'Demo mode: this email was not saved.',
     option: 'Size / option', qty: 'Quantity', inStock: 'In stock', save: x => `Save ${x}`, noteShip: () => `Delivery in ${STORE.delivery.from} to ${STORE.delivery.to} days, free from ${money(STORE.shipping.freeFrom)}`,
     tAdded: 'Added to cart', viewCart: 'View cart', tMax: n => `Maximum available: ${n}`, tWishOn: 'Saved to wishlist', tWishOff: 'Removed from wishlist', tCopied: c => `Code ${c} copied`, tNews: 'Thanks for subscribing to Mumzstore', tRemoved: 'Item removed', undo: 'Undo',
-    home: 'Home', crumbs: 'Breadcrumb', buyNow: 'Buy now', share: 'Share product', tLink: 'Product link copied', fullDetails: 'View full details', photoN: n => `Photo ${n}`, photoPrev: 'Previous photo', photoNext: 'Next photo',
+    home: 'Home', crumbs: 'Breadcrumb', buyNow: 'Buy now', share: 'Share product', tLink: 'Product link copied', fullDetails: 'View full details', photoN: n => `Photo ${n}`, photoPrev: 'Previous photo', photoNext: 'Next photo', offerLead: 'Enjoy', offerOn: 'off your order', offerCode: 'Promo code', offerUse: 'Use the discount', offerShop: 'Shop now', tPromo: n => `${n}% off is now applied to your order`,
     articleTitle: 'All about this product', readArticle: 'Read about it', descTitle: 'Description', featTitle: 'Features', specTitle: 'Specifications', related: 'You may also like', goneTitle: 'This product is not available', goneText: 'It may have been discontinued or its link may have changed. Browse our other products.',
     helpTitle: 'Help',
     faq: () => [
       ['about', 'About us', TEXT.en.about],
-      ['shipping', 'Shipping and delivery', `Orders arrive within ${STORE.delivery.from} to ${STORE.delivery.to} days. Shipping is ${money(STORE.shipping.fee)}, and free on orders from ${money(STORE.shipping.freeFrom)}. Exchanges are available within ${STORE.exchangeDays} days.`],
+      ['shipping', 'Shipping and delivery', `Orders arrive within ${STORE.delivery.from} to ${STORE.delivery.to} days. Shipping is ${money(STORE.shipping.fee)}, and free on orders from ${money(STORE.shipping.freeFrom)}. Exchanges are available within ${STORE.exchangeDays} ${STORE.exchangeDays === 1 ? 'day' : 'days'}.`],
       ['faq', 'How do I pay?', STORE.wallet ? 'In cash when your order arrives, or by mobile wallet transfer with a screenshot attached.' : 'In cash, when your order arrives.'],
       ['promo', 'How do I use a promo code?', `Add products to your cart, enter ${STORE.promo.code}, then select "Apply".`],
       ['contact', 'How do I contact you?', `Email us at ${STORE.email}`]]
@@ -1276,10 +1294,11 @@ function renderNav() {
     + `<button type="button" data-action="toggleLang">${icon('globe')}<span class="${state.lang === 'ar' ? 'lang-en' : 'lang-ar'}">${state.lang === 'ar' ? 'English' : 'العربية'}</span></button>`;
 }
 
+const heroPick = () => [findProduct(STORE.heroProduct), findProduct(HERO.product), ...PRODUCTS].find(x => x && !x.off && x.image) || PRODUCTS[0];
 function renderHero() {
-  const p = [findProduct(STORE.heroProduct), findProduct(HERO.product), ...PRODUCTS].find(x => x && !x.off && x.image) || PRODUCTS[0];
+  const p = heroPick();
   /* First visit: leave the photo space empty until the Sheet says which product to show */
-  const waiting = STORE.endpoint && !catalogText && !ready;
+  const waiting = STORE.endpoint && !catalogText && !catalogDone;
   $('hero').innerHTML = `
     <div><h1>${esc(L(HERO.title))}</h1><p class="hero-text">${esc(L(HERO.text))}</p>
       <div class="hero-cta"><button type="button" class="btn btn-main" data-action="category" data-id="all">${esc(L(HERO.cta))}</button>${flashOn() ? `<button type="button" class="text-link" data-action="deals">${esc(t('flashTitle'))}</button>` : ''}</div></div>
@@ -1651,6 +1670,46 @@ function toggleWish(id) {
 }
 
 /* ==========================================================================
+   I2. OFFER WINDOW   (its text, photo and on/off switch are in the settings tab)
+   Each visitor sees it once a week, or again as soon as the offer changes.
+   To preview it at any time, open the site with ?popup at the end of the address.
+   ========================================================================== */
+const OFFER_KEY = 'mumzstore-offer', OFFER_DELAY = 5000, OFFER_DAYS = 7;
+const offerId = () => JSON.stringify([STORE.popup, STORE.promo]);
+const offerPreview = () => new URLSearchParams(location.search).has('popup');
+function offerDue() {
+  const o = STORE.popup;
+  if (!o || !(STORE.promo.code || L(o.title))) return false;
+  if (offerPreview()) return true;
+  if (state.promo) return false;
+  try { const seen = JSON.parse(localStorage.getItem(OFFER_KEY) || '{}'); return seen.id !== offerId() || Date.now() - seen.at > OFFER_DAYS * 864e5; }
+  catch (e) { return true; }
+}
+let offerTimer;
+function offerSoon(wait = OFFER_DELAY) {
+  clearTimeout(offerTimer);
+  if (offerDue()) offerTimer = setTimeout(() => {
+    /* Never interrupt an open window or someone who is typing */
+    if (document.hidden || document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea, select')) return offerSoon(3000);
+    if (offerDue()) openOffer();
+  }, wait);
+}
+function openOffer() {
+  const { title, image } = STORE.popup, { code, percent } = STORE.promo, name = L(title), p = heroPick();
+  const pic = image ? picture({ image, art: 'box', scene: true }, 900) : p ? picture(p, 900) : drawing('box');
+  $('offerBody').innerHTML = `
+    <button type="button" class="icon-btn qv-close" data-action="close" aria-label="${esc(t('close'))}">${icon('close')}</button>
+    <div class="offer-copy scallop">
+      <h2 id="offerTitle" tabindex="-1" autofocus style="outline:none">${code ? `${esc(name || t('offerLead'))} <bdi class="big" dir="ltr">${percent}%</bdi>${name ? '' : ` ${esc(t('offerOn'))}`}` : `<span class="solo">${esc(name)}</span>`}</h2>
+      ${code ? `<p class="offer-code">${esc(t('offerCode'))} <b dir="ltr">${esc(code)}</b></p>` : ''}
+      <button type="button" class="btn btn-main btn-block" data-action="useOffer">${esc(t(code ? 'offerUse' : 'offerShop'))}</button>
+    </div>
+    <div class="offer-pic tile">${pic.replace('loading="lazy" ', '')}</div>`;
+  openDialog('offer');
+  try { localStorage.setItem(OFFER_KEY, JSON.stringify({ id: offerId(), at: Date.now() })); } catch (e) { /* storage unavailable */ }
+}
+
+/* ==========================================================================
    J. CHECKOUT
    ========================================================================== */
 async function send(payload) {
@@ -1666,7 +1725,7 @@ async function send(payload) {
    The last copy is kept in the browser, so returning visitors see products at once
    while a fresh copy loads. The Sheet re-checks price and stock on every order. */
 const CATALOG_KEY = 'mumzstore-catalog';
-let catalogText = '';
+let catalogText = '', catalogDone = false;
 function applyCatalog(c, redraw = true) {
   if (!c || !Array.isArray(c.products) || !c.settings) return;
   const text = JSON.stringify([c.products, c.settings]);
@@ -1678,7 +1737,7 @@ function applyCatalog(c, redraw = true) {
   PRODUCTS.splice(0, PRODUCTS.length, ...c.products.filter(p => p !== b));
   if (b) Object.assign(BUNDLE, b);
   BUNDLE.off = !b;
-  Object.assign(STORE, { promo: set.promo, shipping: set.shipping, exchangeDays: set.returnsDays, heroProduct: set.heroProduct || null, flashEndsAt: set.flashEndsAt, wallet: set.wallet || null });
+  Object.assign(STORE, { promo: set.promo, shipping: set.shipping, exchangeDays: set.returnsDays, heroProduct: set.heroProduct || null, popup: set.popup || null, flashEndsAt: set.flashEndsAt, wallet: set.wallet || null });
   if (!redraw) return;
   pruneCart(); save();
   const typed = $('search').value;
@@ -1833,6 +1892,11 @@ const ACTIONS = {
   moreLine(el) { changeLine(el.dataset.key, 1); },
   lessLine(el) { changeLine(el.dataset.key, -1); },
   removeLine(el) { removeLine(el.dataset.key); },
+  useOffer() {
+    $('offer').close();
+    if (STORE.promo.code) { state.promo = true; renderCart(); save(); toast(t('tPromo', STORE.promo.percent)); }
+    if (pdpId === null) goTo('products');
+  },
   removePromo() { state.promo = false; renderCart(); save(); $('promoInput').value = ''; $('promoInput').focus(); },
   async copyPromo() { try { await navigator.clipboard.writeText(STORE.promo.code); toast(t('tCopied', STORE.promo.code)); } catch (e) { toast(STORE.promo.code); } },
   async copyWallet() { try { await navigator.clipboard.writeText(STORE.wallet.number); toast(t('tNumber')); } catch (e) { toast(STORE.wallet.number); } }
@@ -1909,8 +1973,9 @@ applyLanguage(); tick(); setInterval(tick, 1000);
 /* Swap the placeholders for products once fonts are in (600 ms at most).
    On a first visit with a connected Sheet, wait for the Sheet instead. */
 const fresh = loadCatalog();
+fresh.then(() => { catalogDone = true; if (!catalogText) renderHero(); offerSoon(); });
 Promise.race([catalogText || !STORE.endpoint ? document.fonts?.ready : fresh, new Promise(r => setTimeout(r, catalogText || !STORE.endpoint ? 600 : 6000))])
-  .then(() => { ready = true; if (!catalogText) renderHero(); renderFlash(); renderList(); renderPdp(); });
+  .then(() => { ready = true; renderFlash(); renderList(); renderPdp(); });
 route();
 </script>
 </body>
