@@ -140,6 +140,7 @@ html[lang="ar"] .btn { padding-block: 10px 6px; } /* Tajawal sits high on the li
 .btn-soft { background: var(--peach-soft); }
 .btn-soft:hover { background: var(--peach); }
 .btn-block { width: 100%; }
+.btn:disabled { background: var(--cream-deep); color: var(--muted); cursor: not-allowed; transform: none; }
 .btn[aria-busy="true"] { pointer-events: none; opacity: .75; }
 .btn[aria-busy="true"]::before { content: ''; width: 16px; height: 16px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
 .btn.is-added, .btn.is-added:hover { background: var(--sage-mid); }
@@ -343,6 +344,7 @@ html[lang="en"] .stock p { font-weight: 500; }
 
 /* Promo banners */
 .promos { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+.promos.is-single { grid-template-columns: 1fr; }
 .promo { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--r-xl); padding: clamp(24px, 3.2vw, 40px); }
 .promo-tag { font-size: var(--fs-sm); font-weight: 700; color: var(--ink); }
 html[lang="en"] .promo-tag { font-weight: 500; }
@@ -737,7 +739,7 @@ html[lang="en"] .faq summary { font-weight: 500; }
     <div class="util-list">
       <span><svg class="i i-sm" aria-hidden="true"><use href="#i-truck"/></svg><span data-t="topShip"></span></span>
       <span><svg class="i i-sm" aria-hidden="true"><use href="#i-clock"/></svg><span data-t="topFast"></span></span>
-      <button type="button" data-action="copyPromo"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="topCode"></span> <span class="code" data-promo></span></button>
+      <button type="button" data-action="copyPromo" data-promo-ui><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="topCode"></span> <span class="code" data-promo></span></button>
     </div>
     <div class="util-end">
       <button type="button" class="util-help" data-action="openHelp" data-topic="faq"><svg class="i i-sm" aria-hidden="true"><use href="#i-help"/></svg><span data-t="help"></span></button>
@@ -821,9 +823,9 @@ html[lang="en"] .faq summary { font-weight: 500; }
 
   <!-- ================= PROMO BANNERS ================= -->
   <section class="section wrap">
-    <div class="promos">
-      <article class="promo tone-peach"><div><p class="promo-tag" data-t="p1Tag"></p><h3 data-t="p1Title"></h3><p data-t="p1Text"></p>
-        <div class="promo-buy"><button type="button" class="btn btn-ink" data-action="addBundle" data-t="p1Cta"></button><span class="price" id="bundlePrice"></span></div></div>
+    <div class="promos" id="promos">
+      <article class="promo tone-peach" id="bundle"><div><p class="promo-tag" data-t="p1Tag"></p><h3 data-t="p1Title"></h3><p data-t="p1Text"></p>
+        <div class="promo-buy"><button type="button" class="btn btn-ink" data-action="addBundle" id="bundleBtn"></button><span class="price" id="bundlePrice"></span></div></div>
         <svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-box"/></svg></article>
       <article class="promo tone-sage"><div><p class="promo-tag" data-t="p2Tag"></p><h3 data-t="p2Title"></h3><p data-t="p2Text"></p>
         <button type="button" class="btn btn-ink" data-action="category" data-id="toys" data-t="p2Cta"></button></div>
@@ -934,9 +936,9 @@ const STORE = {
   returnsDays: 14,
   maxPerItem: 10,
 
-  /* ORDERS: a static GitHub Pages site cannot store orders by itself.
-     Paste a Google Apps Script web app URL here. It receives a POST whose body is
-     JSON ({ type: 'order' | 'newsletter', ... }) and must reply with { "ok": true }.
+  /* GOOGLE SHEET CONNECTION: paste the web app URL from Code.gs here (it ends with /exec).
+     Once set, products, prices, stock, promo code and shipping are read from the Sheet and
+     replace the values in this file, and orders are saved to the Sheet.
      While this is empty the shop runs in demo mode and says so after checkout. */
   endpoint: '',
 
@@ -987,7 +989,8 @@ const BRANDS = [
   { name: 'Pampers', tag: { ar: 'العناية', en: 'Care' } }
 ];
 
-/* PRODUCTS
+/* PRODUCTS   (fallback only once the Google Sheet is connected)
+   rating    use 0 to hide it
    image     optional photo URL. Without it the illustration in "art" is shown.
    stockLeft pieces available. The cart will not let shoppers exceed it.
    dealQty   pieces set aside for the flash deal. The bar shows stockLeft out of dealQty.
@@ -1053,7 +1056,7 @@ const TEXT = {
     catTitle: 'تسوقي حسب القسم', catSub: 'كل احتياجات الأم والطفل من الولادة', viewAll: 'عرض الكل', all: 'الكل', deals: 'العروض',
     flashTitle: 'عروض فلاش اليوم', flashSub: 'خصومات لفترة محدودة حتى نفاد الكمية', endsIn: 'ينتهي خلال', hrs: 'ساعة', mins: 'دقيقة', secs: 'ثانية',
     left: n => 'متبقي ' + arCount(n, 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة') + ' فقط',
-    p1Tag: 'وفّري 25%', p1Title: 'بوكس أساسيات الأم الجديدة', p1Text: 'كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد أنيق.', p1Cta: 'أضيفي البوكس للسلة',
+    p1Tag: () => offPct(BUNDLE) ? `وفّري ${offPct(BUNDLE)}%` : 'للأم الجديدة', p1Title: 'بوكس أساسيات الأم الجديدة', p1Text: 'كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد أنيق.', p1Cta: 'أضيفي البوكس للسلة',
     p2Tag: 'تعلم ومرح', p2Title: 'ألعاب تعليمية لكل مرحلة عمرية', p2Text: 'اختاري اللعبة المناسبة لتنمية مهارات طفلك الحسية والذهنية.', p2Cta: 'تصفحي الألعاب',
     listTitle: 'منتجات مختارة لكِ', resultsFor: q => `نتائج "${q}"`, count: n => n === 0 ? 'لا توجد منتجات' : arCount(n, 'منتج واحد', 'منتجان', 'منتجات', 'منتجاً'),
     filterBy: 'تصفية المنتجات', sortBy: 'ترتيب المنتجات', tabBest: 'الأكثر مبيعاً', tabNew: 'وصل حديثاً', tabTop: 'الأعلى تقييماً', removeFilter: 'إزالة الفلتر',
@@ -1061,7 +1064,7 @@ const TEXT = {
     add: 'أضيفي للسلة', added: 'تمت الإضافة', quick: 'معاينة سريعة', wishAdd: 'أضيفي للمفضلة', ratingLabel: (r, n) => `التقييم ${r} من 5، ${n} تقييم`, nowPrice: 'السعر الحالي', oldPrice: 'السعر قبل الخصم',
     emptyTitle: 'لم نجد منتجات مطابقة', emptyText: 'جربي كلمة أخرى أو أزيلي الفلاتر.', emptyBtn: 'عرض كل المنتجات', wishEmptyTitle: 'المفضلة فارغة', wishEmptyText: 'اضغطي على القلب في أي منتج لحفظه هنا.',
     brandsTitle: 'أشهر العلامات التجارية العالمية', brandsSub: 'موزع معتمد',
-    newsTitle: 'اشتركي في نشرة ممزستور البريدية', newsText: () => `خصم ${STORE.promo.percent}% على أول طلب وإشعارات بالعروض الحصرية.`, newsPh: 'بريدك الإلكتروني', newsBtn: 'اشتراك',
+    newsTitle: 'اشتركي في نشرة ممزستور البريدية', newsText: () => STORE.promo.code ? `خصم ${STORE.promo.percent}% على أول طلب وإشعارات بالعروض الحصرية.` : 'إشعارات بالعروض الحصرية والمنتجات الجديدة.', newsPh: 'بريدك الإلكتروني', newsBtn: 'اشتراك',
     about: 'متجر متخصص في مستلزمات الأمهات والأطفال من أشهر العلامات العالمية الأصلية بأفضل الأسعار وتوصيل سريع في مصر.',
     fAbout: 'عن ممزستور', fUs: 'من نحن', fBrands: 'العلامات التجارية', fDeals: 'العروض والخصومات', fCare: 'خدمة العملاء', fShip: 'الشحن والتوصيل', fReturns: 'الاستبدال والاسترجاع', fFaq: 'الأسئلة الشائعة', fPopular: 'الأقسام الشائعة',
     copyright: () => `© ${new Date().getFullYear()} ممزستور. جميع الحقوق محفوظة.`, cod: 'الدفع عند الاستلام',
@@ -1070,7 +1073,7 @@ const TEXT = {
     promoPh: 'كود الخصم', apply: 'تطبيق', promoOn: 'تم تطبيق الخصم', promoRemove: 'إزالة كود الخصم', promoErr: 'كود الخصم غير صالح. تأكدي من كتابته وحاولي مرة أخرى.',
     subtotal: 'المجموع الفرعي', discount: () => `الخصم (${STORE.promo.percent}%)`, ship: 'الشحن', free: 'مجاني', total: 'الإجمالي', checkout: 'إتمام الطلب',
     checkoutTitle: 'إتمام الطلب', checkoutLead: 'أدخلي بيانات التوصيل لتأكيد طلبك', fName: 'الاسم بالكامل', fPhone: 'رقم الموبايل', fAddress: 'العنوان بالتفصيل', addressPh: 'المحافظة، المنطقة، الشارع، رقم المبنى والشقة', payWith: 'طريقة الدفع', confirm: 'تأكيد الطلب',
-    errName: 'اكتبي الاسم بالكامل', errPhone: 'اكتبي رقم موبايل مصري من 11 رقماً يبدأ بـ 01', errAddress: 'اكتبي العنوان بالتفصيل ليصل المندوب بسهولة', errSend: 'لم نتمكن من إرسال طلبك. تأكدي من الاتصال بالإنترنت وحاولي مرة أخرى.',
+    errName: 'اكتبي الاسم بالكامل', errPhone: 'اكتبي رقم موبايل مصري من 11 رقماً يبدأ بـ 01', errAddress: 'اكتبي العنوان بالتفصيل ليصل المندوب بسهولة', soldOut: 'نفدت الكمية', errChanged: 'تغيّر سعر أو مخزون أحد المنتجات. راجعي الإجمالي الجديد ثم أكدي الطلب مرة أخرى.', cartChanged: 'لم تعد منتجات السلة متوفرة', errSend: 'لم نتمكن من إرسال طلبك. تأكدي من الاتصال بالإنترنت وحاولي مرة أخرى.',
     okTitle: 'تم تأكيد طلبك بنجاح', okText: 'شكراً لتسوقك من ممزستور. سيتواصل معكِ مندوبنا قريباً. رقم طلبك:', back: 'العودة للتسوق',
     demo: 'وضع تجريبي: لم يتم إرسال هذا الطلب. أضيفي رابط endpoint في إعدادات المتجر قبل الإطلاق.', demoNews: 'وضع تجريبي: لم يتم حفظ البريد الإلكتروني.',
     option: 'المقاس / الخيار', qty: 'الكمية', inStock: 'متوفر في المخزون', save: x => `وفّري ${x}`, noteShip: () => `توصيل خلال 24 إلى 48 ساعة، مجاناً من ${money(STORE.shipping.freeFrom)}`, noteReturn: () => `استرجاع مجاني خلال ${STORE.returnsDays} يوماً`,
@@ -1094,7 +1097,7 @@ const TEXT = {
     catTitle: 'Shop by category', catSub: 'Everything mom and baby need, from birth', viewAll: 'View all', all: 'All', deals: 'Deals',
     flashTitle: "Today's flash deals", flashSub: 'Limited-time discounts while stock lasts', endsIn: 'Ends in', hrs: 'hrs', mins: 'min', secs: 'sec',
     left: n => `Only ${n} left`,
-    p1Tag: 'Save 25%', p1Title: 'New Mom Essentials Box', p1Text: 'Hospital bag and first-month essentials in one elegant box.', p1Cta: 'Add box to cart',
+    p1Tag: () => offPct(BUNDLE) ? `Save ${offPct(BUNDLE)}%` : 'For new moms', p1Title: 'New Mom Essentials Box', p1Text: 'Hospital bag and first-month essentials in one elegant box.', p1Cta: 'Add box to cart',
     p2Tag: 'Learn and play', p2Title: 'Educational toys for every age', p2Text: "Pick the right toy for your child's sensory and cognitive skills.", p2Cta: 'Browse toys',
     listTitle: 'Curated for you', resultsFor: q => `Results for "${q}"`, count: n => n === 0 ? 'No products' : n === 1 ? '1 product' : `${n} products`,
     filterBy: 'Filter products', sortBy: 'Sort products', tabBest: 'Best sellers', tabNew: 'New arrivals', tabTop: 'Top rated', removeFilter: 'Remove filter',
@@ -1102,7 +1105,7 @@ const TEXT = {
     add: 'Add to cart', added: 'Added', quick: 'Quick view', wishAdd: 'Add to wishlist', ratingLabel: (r, n) => `Rated ${r} out of 5, ${n} reviews`, nowPrice: 'Current price', oldPrice: 'Original price',
     emptyTitle: 'No matching products', emptyText: 'Try another word or remove the filters.', emptyBtn: 'View all products', wishEmptyTitle: 'Your wishlist is empty', wishEmptyText: 'Tap the heart on any product to save it here.',
     brandsTitle: 'Top international brands', brandsSub: 'Authorized retailer',
-    newsTitle: 'Subscribe to the Mumzstore newsletter', newsText: () => `${STORE.promo.percent}% off your first order, plus early access to exclusive deals.`, newsPh: 'Your email address', newsBtn: 'Subscribe',
+    newsTitle: 'Subscribe to the Mumzstore newsletter', newsText: () => STORE.promo.code ? `${STORE.promo.percent}% off your first order, plus early access to exclusive deals.` : 'Early access to exclusive deals and new products.', newsPh: 'Your email address', newsBtn: 'Subscribe',
     about: 'A store for authentic mom and baby essentials from well-known international brands, at the best prices with fast delivery across Egypt.',
     fAbout: 'About Mumzstore', fUs: 'About us', fBrands: 'Brands', fDeals: 'Deals and offers', fCare: 'Customer care', fShip: 'Shipping and delivery', fReturns: 'Returns and exchanges', fFaq: 'FAQs', fPopular: 'Popular categories',
     copyright: () => `© ${new Date().getFullYear()} Mumzstore. All rights reserved.`, cod: 'Cash on Delivery',
@@ -1111,7 +1114,7 @@ const TEXT = {
     promoPh: 'Promo code', apply: 'Apply', promoOn: 'applied', promoRemove: 'Remove promo code', promoErr: 'That code is not valid. Check the spelling and try again.',
     subtotal: 'Subtotal', discount: () => `Discount (${STORE.promo.percent}%)`, ship: 'Shipping', free: 'Free', total: 'Total', checkout: 'Checkout',
     checkoutTitle: 'Checkout', checkoutLead: 'Enter your delivery details to confirm your order', fName: 'Full name', fPhone: 'Mobile number', fAddress: 'Delivery address', addressPh: 'Governorate, area, street, building and apartment', payWith: 'Payment method', confirm: 'Confirm order',
-    errName: 'Enter your full name', errPhone: 'Enter an 11-digit Egyptian mobile number starting with 01', errAddress: 'Enter your full address so the courier can find you', errSend: 'We could not send your order. Check your connection and try again.',
+    errName: 'Enter your full name', errPhone: 'Enter an 11-digit Egyptian mobile number starting with 01', errAddress: 'Enter your full address so the courier can find you', soldOut: 'Sold out', errChanged: 'A price or stock level has changed. Review the new total, then confirm again.', cartChanged: 'The items in your cart are no longer available', errSend: 'We could not send your order. Check your connection and try again.',
     okTitle: 'Order confirmed', okText: 'Thank you for shopping with Mumzstore. We will contact you soon. Your order number:', back: 'Continue shopping',
     demo: 'Demo mode: this order was not sent. Add your endpoint URL in the store settings before launch.', demoNews: 'Demo mode: this email was not saved.',
     option: 'Size / option', qty: 'Quantity', inStock: 'In stock', save: x => `Save ${x}`, noteShip: () => `Delivery in 24 to 48 hours, free from ${money(STORE.shipping.freeFrom)}`, noteReturn: () => `Free returns for ${STORE.returnsDays} days`,
@@ -1142,7 +1145,7 @@ const money = n => { const v = n.toLocaleString('en-US'); return state.lang === 
 const offPct = p => p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
 const findProduct = id => id === BUNDLE.id ? BUNDLE : PRODUCTS.find(p => p.id === id);
 const maxQty = p => Math.min(p.stockLeft ?? STORE.maxPerItem, STORE.maxPerItem);
-const picture = (p, cls = '') => p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" class="${cls}">` : `<svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${p.art}"/></svg>`;
+const picture = (p, cls = '') => p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" data-art="${esc(p.art)}" class="${cls}">` : `<svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${p.art}"/></svg>`;
 
 /* Makes Arabic search forgiving: أ/إ/آ = ا, ة = ه, ى = ي, no diacritics */
 const normalize = s => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/-/g, ' ').trim();
@@ -1207,10 +1210,13 @@ function applyLanguage() {
     el.textContent = ar ? 'English' : 'العربية'; el.lang = ar ? 'en' : 'ar'; el.className = ar ? 'lang-en' : 'lang-ar';
   });
   $('mail').textContent = STORE.email; $('mail').href = `mailto:${STORE.email}`;
+  document.querySelectorAll('[data-promo-ui]').forEach(el => { el.hidden = !STORE.promo.code; });
   $('bundlePrice').textContent = money(BUNDLE.price);
+  $('bundleBtn').disabled = maxQty(BUNDLE) < 1; $('bundleBtn').textContent = t(maxQty(BUNDLE) < 1 ? 'soldOut' : 'p1Cta');
+  $('bundle').hidden = !!BUNDLE.off; $('promos').classList.toggle('is-single', !!BUNDLE.off);
   $('pay').innerHTML = STORE.payments.map(p => `<li>${icon('cash', 'i-sm')}${esc(L(p))}</li>`).join('');
   $('footCats').innerHTML = ['strollers', 'feeding', 'toys', 'fashion'].map(id => { const c = CATEGORIES.find(x => x.id === id); return `<li><button type="button" data-action="category" data-id="${id}">${esc(L(c.name))}</button></li>`; }).join('');
-  $('faq').innerHTML = t('faq').map(([id, q, a]) => `<details name="faq" data-topic="${id}"><summary>${esc(q)}${icon('down')}</summary><p>${esc(a)}</p></details>`).join('');
+  $('faq').innerHTML = t('faq').filter(f => f[0] !== 'promo' || STORE.promo.code).map(([id, q, a]) => `<details name="faq" data-topic="${id}"><summary>${esc(q)}${icon('down')}</summary><p>${esc(a)}</p></details>`).join('');
   $('brands').innerHTML = BRANDS.map(b => `<li><button type="button" data-action="brand" data-id="${esc(b.name)}"><b>${esc(b.name)}</b><span>${esc(L(b.tag))}</span></button></li>`).join('');
   $('cats').innerHTML = CATEGORIES.map(c => `<li><button type="button" class="cat" data-action="category" data-id="${c.id}"><span class="cat-disc bg-${c.bg}"><svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${c.art}"/></svg></span>${esc(L(c.name))}</button></li>`).join('');
   $('search').value = state.query; $('searchClear').hidden = !state.query; closeSuggest();
@@ -1221,11 +1227,11 @@ function applyLanguage() {
 function renderNav() {
   const items = [{ id: 'all', name: { ar: TEXT.ar.all, en: TEXT.en.all } }, ...CATEGORIES];
   const current = id => !state.wishOnly && !state.query && !state.brand && state.category === id ? ' aria-current="true"' : '';
-  const flashOn = flashLeft() > 0;
+  const deals = flashOn();
   $('nav').innerHTML = items.map(c => `<li><button type="button" data-action="category" data-id="${c.id}"${current(c.id)}>${esc(L(c.name))}</button></li>`).join('')
-    + (flashOn ? `<li><button type="button" class="is-deal" data-action="deals">${icon('tag', 'i-sm')}${esc(t('deals'))}</button></li>` : '');
+    + (deals ? `<li><button type="button" class="is-deal" data-action="deals">${icon('tag', 'i-sm')}${esc(t('deals'))}</button></li>` : '');
   $('menuList').innerHTML = CATEGORIES.map(c => `<button type="button" data-action="category" data-id="${c.id}"${current(c.id)}><span class="thumb bg-${c.bg}"><svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${c.art}"/></svg></span>${esc(L(c.name))}${icon('chev', 'i-sm flip')}</button>`).join('')
-    + '<hr>' + (flashOn ? `<button type="button" data-action="deals">${icon('tag')}${esc(t('deals'))}</button>` : '')
+    + '<hr>' + (deals ? `<button type="button" data-action="deals">${icon('tag')}${esc(t('deals'))}</button>` : '')
     + `<button type="button" data-action="account">${icon('user')}${esc(t('account'))}</button>`
     + `<button type="button" data-action="openHelp" data-topic="faq">${icon('help')}${esc(t('help'))}</button>`
     + `<button type="button" data-action="toggleLang">${icon('globe')}<span class="${state.lang === 'ar' ? 'lang-en' : 'lang-ar'}">${state.lang === 'ar' ? 'English' : 'العربية'}</span></button>`;
@@ -1241,7 +1247,7 @@ function renderSlides() {
         <p class="slide-text">${esc(L(s.text))}</p>
         <div class="slide-cta">
           <button type="button" class="btn btn-ink" data-action="category" data-id="${s.category}">${esc(L(s.cta))}</button>
-          ${s.deals && best && flashLeft() > 0 ? `<button type="button" class="btn btn-line" data-action="deals">${esc(t('dealsUpTo', best))}</button>` : ''}
+          ${s.deals && best && flashOn() ? `<button type="button" class="btn btn-line" data-action="deals">${esc(t('dealsUpTo', best))}</button>` : ''}
         </div>
       </div>
       <svg class="slide-art" viewBox="0 0 540 420" aria-hidden="true"><use href="#${s.art}"/></svg>
@@ -1250,7 +1256,7 @@ function renderSlides() {
   showSlide(slide);
 }
 
-const ratingHTML = p => `<span class="rating"><svg aria-hidden="true"><use href="#i-star"/></svg><b class="num" aria-hidden="true">${p.rating.toFixed(1)}</b><span class="num reviews" aria-hidden="true">(${p.reviews})</span><span class="sr-only">${esc(t('ratingLabel', p.rating, p.reviews))}</span></span>`;
+const ratingHTML = p => !p.rating ? '' : `<span class="rating"><svg aria-hidden="true"><use href="#i-star"/></svg><b class="num" aria-hidden="true">${p.rating.toFixed(1)}</b><span class="num reviews" aria-hidden="true">(${p.reviews})</span><span class="sr-only">${esc(t('ratingLabel', p.rating, p.reviews))}</span></span>`;
 const pricesHTML = p => `<span class="sr-only">${esc(t('nowPrice'))}</span><span class="price">${money(p.price)}</span>${offPct(p) ? `<span class="sr-only">${esc(t('oldPrice'))}</span><span class="was">${money(p.oldPrice)}</span>` : ''}`;
 const wishAttrs = p => `data-action="wish" data-id="${p.id}" aria-pressed="${state.wish.has(p.id)}" aria-label="${esc(t('wishAdd'))}: ${esc(L(p.name))}"`;
 
@@ -1266,8 +1272,8 @@ function cardHTML(p, i, isFlash) {
       <h3 class="card-title"><button type="button" data-action="quick" data-id="${p.id}">${name}</button></h3>
       <div class="card-foot">
         <div class="prices">${pricesHTML(p)}</div>
-        ${isFlash ? `<div class="stock"><p>${esc(t('left', p.stockLeft))}</p><div class="bar"><i style="width:${Math.min(100, p.stockLeft / p.dealQty * 100)}%"></i></div></div>` : ''}
-        <button type="button" class="btn ${isFlash ? 'btn-peach' : 'btn-soft'} btn-block" data-action="add" data-id="${p.id}" aria-label="${esc(t('add'))}: ${name}">${esc(t('add'))}</button>
+        ${isFlash && p.stockLeft > 0 ? `<div class="stock"><p>${esc(t('left', p.stockLeft))}</p><div class="bar"><i style="width:${Math.min(100, p.stockLeft / p.dealQty * 100)}%"></i></div></div>` : ''}
+        <button type="button" class="btn ${isFlash ? 'btn-peach' : 'btn-soft'} btn-block" data-action="add" data-id="${p.id}"${maxQty(p) < 1 ? ` disabled>${esc(t('soldOut'))}` : ` aria-label="${esc(t('add'))}: ${name}">${esc(t('add'))}`}</button>
       </div>
     </div>
   </article>`;
@@ -1357,12 +1363,14 @@ function flashLeft() {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
   return 86400 - (p.hour * 3600 + p.minute * 60 + +p.second);
 }
+const flashOn = () => flashLeft() > 0 && PRODUCTS.some(p => p.flash);
 function tick() {
   const s = flashLeft(), pad = n => String(n).padStart(2, '0');
   $('cdH').textContent = pad(Math.floor(s / 3600)); $('cdM').textContent = pad(Math.floor(s % 3600 / 60)); $('cdS').textContent = pad(s % 60);
-  if (s <= 0 && !$('flash').hidden) {
-    $('flash').hidden = true;
-    document.querySelectorAll('[data-deals]').forEach(el => { el.parentElement.hidden = true; });
+  const on = flashOn();
+  if ($('flash').hidden === on) {
+    $('flash').hidden = !on;
+    document.querySelectorAll('[data-deals]').forEach(el => { el.parentElement.hidden = !on; });
     renderNav(); renderSlides();
   }
 }
@@ -1387,10 +1395,10 @@ function openQuick(id) {
         <fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div>${p.options.map((o, i) => `<label><input type="radio" name="opt" value="${i}"${i ? '' : ' checked'}><span>${esc(L(o))}</span></label>`).join('')}</div></fieldset>
         <div class="qv-buy">
           <div class="stepper" role="group" aria-label="${esc(t('qty'))}"><button type="button" data-action="qvQty" data-id="-1" id="qvMinus" aria-label="${esc(t('minus'))}" disabled>${icon('minus', 'i-sm')}</button><output id="qvQty" aria-live="polite">1</output><button type="button" data-action="qvQty" data-id="1" id="qvPlus" aria-label="${esc(t('plus'))}"${maxQty(p) < 2 ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div>
-          <button type="button" class="btn btn-peach" data-action="qvAdd">${esc(t('add'))}</button>
+          <button type="button" class="btn btn-peach" data-action="qvAdd"${maxQty(p) < 1 ? ' disabled' : ''}>${esc(t(maxQty(p) < 1 ? 'soldOut' : 'add'))}</button>
           <button type="button" class="icon-btn qv-wish" ${wishAttrs(p)}>${icon('heart')}</button>
         </div>
-        <ul class="qv-notes"><li>${icon('check')}${esc(p.stockLeft <= 5 ? t('left', p.stockLeft) : t('inStock'))}</li><li>${icon('truck')}${esc(t('noteShip'))}</li><li>${icon('return')}${esc(t('noteReturn'))}</li></ul>
+        <ul class="qv-notes">${maxQty(p) < 1 ? '' : `<li>${icon('check')}${esc(p.stockLeft != null && p.stockLeft <= 5 ? t('left', p.stockLeft) : t('inStock'))}</li>`}<li>${icon('truck')}${esc(t('noteShip'))}</li><li>${icon('return')}${esc(t('noteReturn'))}</li></ul>
       </div>
     </div>`;
   openDialog('quickView');
@@ -1430,7 +1438,7 @@ function renderCart() {
   $('ship').hidden = $('cartFoot').hidden = empty;
   $('shipText').textContent = rest ? t('shipLeft', money(rest)) : t('shipFree');
   $('shipBar').style.width = Math.min(100, s.goods / STORE.shipping.freeFrom * 100) + '%';
-  $('promoForm').hidden = state.promo; $('promoOn').hidden = !state.promo;
+  $('promoForm').hidden = state.promo || !STORE.promo.code; $('promoOn').hidden = !state.promo;
   $('cartSums').innerHTML = sumsHTML(s);
   keepFocus($('cartList'), () => {
     $('cartList').innerHTML = empty
@@ -1446,7 +1454,9 @@ function renderCart() {
 }
 
 function addToCart(id, opt = 0, qty = 1) {
-  const p = findProduct(id), room = maxQty(p) - inCart(id), n = Math.min(qty, room);
+  const p = findProduct(id);
+  if (!p) return false;
+  const room = maxQty(p) - inCart(id), n = Math.min(qty, room);
   if (n <= 0) { toast(t('tMax', maxQty(p))); return false; }
   const line = state.cart.find(i => i.id === id && i.opt === opt);
   if (line) line.qty += n; else state.cart.push({ id, opt, qty: n });
@@ -1483,9 +1493,54 @@ function toggleWish(id) {
 async function send(payload) {
   if (!STORE.endpoint) { await new Promise(r => setTimeout(r, 600)); return { demo: true }; }
   /* text/plain avoids a CORS preflight, which Apps Script does not answer */
-  const res = await fetch(STORE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-  if (!res.ok || !(await res.json()).ok) throw new Error('Request failed');
-  return {};
+  const res = await fetch(STORE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(30000) });
+  const data = await res.json();
+  if (!data.ok) throw Object.assign(new Error('Request refused'), { data });
+  return data;
+}
+
+/* --- Google Sheet catalogue ---
+   The last copy is kept in the browser, so returning visitors see products at once
+   while a fresh copy loads. The Sheet re-checks price and stock on every order. */
+const CATALOG_KEY = 'mumzstore-catalog';
+let catalogText = '';
+function applyCatalog(c, redraw = true) {
+  if (!c || !Array.isArray(c.products) || !c.settings) return;
+  const text = JSON.stringify([c.products, c.settings]);
+  if (text === catalogText) return;
+  catalogText = text;
+  try { localStorage.setItem(CATALOG_KEY, JSON.stringify(c)); } catch (e) { /* storage unavailable */ }
+  const b = c.products.find(p => p.id === BUNDLE.id), set = c.settings;
+  if (state.promo && set.promo.code !== STORE.promo.code) state.promo = false;
+  PRODUCTS.splice(0, PRODUCTS.length, ...c.products.filter(p => p !== b));
+  if (b) Object.assign(BUNDLE, { price: b.price, oldPrice: b.oldPrice, stockLeft: b.stockLeft, name: b.name, options: b.options });
+  BUNDLE.off = !b;
+  Object.assign(STORE, { promo: set.promo, shipping: set.shipping, returnsDays: set.returnsDays, flashEndsAt: set.flashEndsAt });
+  if (!redraw) return;
+  pruneCart(); save();
+  const typed = $('search').value;
+  applyLanguage(); tick();
+  $('search').value = typed; $('searchClear').hidden = !typed;
+  if ($('checkout').open && !$('coForm').hidden) {
+    if (state.cart.length) $('coSums').innerHTML = sumsHTML(totals());
+    else { $('checkout').close(); toast(t('cartChanged')); }
+  }
+}
+function pruneCart() {
+  const used = {};
+  state.cart = state.cart.filter(i => {
+    const p = findProduct(i.id);
+    if (!p || p.off || !p.options[i.opt]) return false;
+    i.qty = Math.min(i.qty, maxQty(p) - (used[i.id] || 0));
+    used[i.id] = (used[i.id] || 0) + i.qty;
+    return i.qty > 0;
+  });
+  state.wish = new Set([...state.wish].filter(id => PRODUCTS.some(p => p.id === id)));
+}
+async function loadCatalog() {
+  if (!STORE.endpoint) return;
+  try { applyCatalog(await (await fetch(STORE.endpoint, { signal: AbortSignal.timeout(12000) })).json()); }
+  catch (e) { /* offline or slow: keep showing the last known products */ }
 }
 /* Accepts Arabic digits, spaces and the +20 prefix, returns 01XXXXXXXXX */
 const cleanPhone = v => v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').replace(/^(00)?20(?=1)/, '0');
@@ -1506,6 +1561,7 @@ function openCheckout() {
   $('coSums').innerHTML = sumsHTML(totals());
   openDialog('checkout'); $('fName').focus();
 }
+let lastOrder = { sig: '', ref: '' };
 async function submitOrder(e) {
   e.preventDefault();
   const btn = $('orderBtn');
@@ -1513,21 +1569,28 @@ async function submitOrder(e) {
   const bad = Object.keys(RULES).filter(id => !checkField(id));
   if (bad.length) return $(bad[0]).focus();
   const s = totals();
-  const ref = 'MZ-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 90 + 10);
+  /* Retrying the same order keeps its number, so a lost reply never creates a duplicate */
+  const sig = JSON.stringify([state.cart, s.total, ...Object.keys(RULES).map(id => $(id).value)]);
+  if (sig !== lastOrder.sig) lastOrder = { sig, ref: 'MZ-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 90 + 10) };
+  const ref = lastOrder.ref;
   btn.setAttribute('aria-busy', 'true'); $('orderErr').hidden = true;
   try {
     const { demo } = await send({
       type: 'order', ref, date: new Date().toISOString(), lang: state.lang, payment: 'cod',
       name: $('fName').value.trim(), phone: cleanPhone($('fPhone').value), address: $('fAddress').value.trim(),
-      items: state.cart.map(i => { const p = findProduct(i.id); return { id: p.id, name: p.name.en, option: p.options[i.opt].en, qty: i.qty, price: p.price }; }),
+      items: state.cart.map(i => { const p = findProduct(i.id); return { id: p.id, name: p.name.en, opt: i.opt, option: p.options[i.opt].en, qty: i.qty, price: p.price }; }),
       promo: state.promo ? STORE.promo.code : '', subtotal: s.subtotal, discount: s.discount, shipping: s.shipping, total: s.total
     });
+    lastOrder = { sig: '', ref: '' };
     state.cart = []; state.promo = false; renderCart(); save(); $('orderForm').reset();
     $('coForm').hidden = true; $('coDone').hidden = false;
     $('coDone').innerHTML = `<div class="done-mark">${icon('check')}</div><h2>${esc(t('okTitle'))}</h2><p>${esc(t('okText'))}</p><span class="ref">${ref}</span>${demo ? `<p class="demo">${esc(t('demo'))}</p>` : ''}<div><button type="button" class="btn btn-peach" data-action="close">${esc(t('back'))}</button></div>`;
     $('coDone').focus();
+    loadCatalog();
   } catch (err) {
-    $('orderErr').textContent = t('errSend'); $('orderErr').hidden = false;
+    const changed = err.data?.code === 'changed';
+    if (changed) applyCatalog(err.data.catalog);
+    $('orderErr').textContent = t(changed ? 'errChanged' : 'errSend'); $('orderErr').hidden = false;
   } finally { btn.removeAttribute('aria-busy'); }
 }
 
@@ -1547,7 +1610,7 @@ const ACTIONS = {
   clearSearch() { $('search').value = ''; closeSuggest(); $('searchClear').hidden = true; if (state.query) setView({}, false); $('search').focus(); },
   submitSearch,
   quick(el) { closeSuggest(); openQuick(+el.dataset.id); },
-  qvQty(el) { const max = maxQty(findProduct(qv.id)); qv.qty = Math.min(max, Math.max(1, qv.qty + +el.dataset.id)); $('qvQty').textContent = qv.qty; $('qvMinus').disabled = qv.qty <= 1; $('qvPlus').disabled = qv.qty >= max; },
+  qvQty(el) { const p = findProduct(qv.id), max = p ? maxQty(p) : 1; qv.qty = Math.min(max, Math.max(1, qv.qty + +el.dataset.id)); $('qvQty').textContent = qv.qty; $('qvMinus').disabled = qv.qty <= 1; $('qvPlus').disabled = qv.qty >= max; },
   qvAdd() { const { id, opt, qty } = qv; $('quickView').close(); addToCart(id, opt, qty); },
   wish(el) { toggleWish(+el.dataset.id); },
   add(el) {
@@ -1579,6 +1642,8 @@ document.addEventListener('click', e => {
   if (el) ACTIONS[el.dataset.action]?.(el, e);
 });
 
+/* A photo that fails to load is replaced by the product's illustration */
+document.addEventListener('error', e => { if (e.target.dataset?.art) e.target.outerHTML = picture({ art: e.target.dataset.art }); }, true);
 $('search').addEventListener('input', renderSuggest);
 $('search').addEventListener('focus', () => { if ($('search').value.trim() && $('search').value.trim() !== state.query) renderSuggest(); });
 $('search').addEventListener('keydown', e => {
@@ -1592,7 +1657,7 @@ $('sort').addEventListener('change', () => renderList(true));
 $('qvBody').addEventListener('change', e => { if (e.target.name === 'opt') qv.opt = +e.target.value; });
 $('promoForm').addEventListener('submit', e => {
   e.preventDefault();
-  const ok = $('promoInput').value.trim().toUpperCase() === STORE.promo.code;
+  const ok = !!STORE.promo.code && $('promoInput').value.trim().toUpperCase() === STORE.promo.code;
   $('promoErr').hidden = ok; $('promoErr').textContent = ok ? '' : t('promoErr');
   if (ok) { state.promo = true; renderCart(); save(); $('promoOn').querySelector('button').focus(); } else $('promoInput').focus();
 });
@@ -1625,11 +1690,15 @@ new IntersectionObserver(([en]) => $('header').classList.toggle('is-stuck', !en.
 /* ==========================================================================
    L. START
    ========================================================================== */
-load();
+if (STORE.endpoint) { try { applyCatalog(JSON.parse(localStorage.getItem(CATALOG_KEY)), false); } catch (e) { /* no saved copy */ } }
+load(); pruneCart();
 $('flashGrid').innerHTML = skeletons(4); $('grid').innerHTML = skeletons(8);
 applyLanguage(); tick(); setInterval(tick, 1000); restartAuto();
-/* Swap the placeholders for products once fonts are in, or after 600 ms at most */
-Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 600))]).then(() => { ready = true; renderFlash(); renderList(true); });
+/* Swap the placeholders for products once fonts are in (600 ms at most).
+   On a first visit with a connected Sheet, wait for the Sheet instead. */
+const fresh = loadCatalog();
+Promise.race([catalogText || !STORE.endpoint ? document.fonts?.ready : fresh, new Promise(r => setTimeout(r, catalogText || !STORE.endpoint ? 600 : 6000))])
+  .then(() => { ready = true; renderFlash(); renderList(true); });
 </script>
 </body>
 </html>
