@@ -590,8 +590,24 @@ html[lang="en"] .sums .is-total { font-weight: 600; }
 [dir="rtl"] .field input[type="tel"] { text-align: right; }
 .co-box { padding: 14px 16px; border-radius: var(--r-md); background: var(--cream-deep); font-size: var(--fs-sm); }
 .co-box .sums { margin: 0; }
-.co-pay { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-sm); }
-.co-pay b { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+.pays { border: 0; padding: 0; min-width: 0; }
+.pays > div { display: grid; gap: 8px; }
+.pays label { position: relative; display: flex; align-items: center; gap: 11px; min-height: 54px; padding: 8px 14px; border: 1.5px solid var(--line-strong); border-radius: var(--r-md); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
+.pays label:hover { border-color: var(--ink); }
+.pays label:has(:checked) { border-color: var(--ink); background: var(--cream); }
+.pays input { width: 19px; height: 19px; accent-color: var(--ink); }
+.pays .i { margin-inline-start: auto; }
+.transfer { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-md); background: var(--mustard-soft); font-size: var(--fs-sm); }
+.transfer dl { display: grid; gap: 8px; }
+.transfer dl div { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
+.transfer dd { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.transfer .icon-btn { width: 40px; height: 40px; margin: -4px; }
+.upload { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 1.5px dashed var(--ink); border-radius: var(--r-md); background: var(--white); cursor: pointer; }
+.upload:has(:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload img { width: 46px; height: 46px; object-fit: cover; border-radius: var(--r-sm); }
+.upload b { display: block; font-weight: 700; }
+.upload small { color: var(--muted); font-size: var(--fs-xs); }
 .done { padding: 40px 28px 32px; text-align: center; }
 .done-mark { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 50%; background: var(--sage-mid); }
 .done-mark .i { width: 36px; height: 36px; stroke-width: 2.6; stroke-dasharray: 30; animation: draw .5s .15s var(--ease) backwards; }
@@ -742,6 +758,8 @@ html[lang="en"] .faq summary { font-weight: 500; }
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="m8.300 10.800 7-4M8.300 13.200l7 4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M11 18.500h2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.500 9 12 4.500 16.500 9M4.500 15.500v3a1.500 1.500 0 0 0 1.500 1.500h12a1.500 1.500 0 0 0 1.500-1.500v-3"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.500 2.500V11c0 5-3.500 8.300-7.500 10-4-1.700-7.500-5-7.500-10V5.500z"/><path d="m8.800 11.800 2.300 2.300 4.200-4.300"/></symbol>
     <symbol id="i-return" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/></symbol>
@@ -998,7 +1016,22 @@ html[lang="en"] .faq summary { font-weight: 500; }
       <div class="field"><label class="label" for="fPhone" data-t="fPhone"></label><input id="fPhone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01XXXXXXXXX" aria-describedby="fPhoneErr"><p class="err" id="fPhoneErr" hidden></p></div>
       <div class="field"><label class="label" for="fAddress" data-t="fAddress"></label><textarea id="fAddress" name="address" rows="2" autocomplete="street-address" data-t-ph="addressPh" aria-describedby="fAddressErr"></textarea><p class="err" id="fAddressErr" hidden></p></div>
       <div class="co-box"><div class="sums" id="coSums"></div></div>
-      <div class="co-pay"><span data-t="payWith"></span><b><svg class="i" aria-hidden="true"><use href="#i-cash"/></svg><span data-t="cod"></span></b></div>
+      <fieldset class="pays"><legend class="label" data-t="payWith"></legend><div>
+        <label><input type="radio" name="pay" value="cod" checked><span data-t="cod"></span><svg class="i" aria-hidden="true"><use href="#i-cash"/></svg></label>
+        <label id="payWallet" hidden><input type="radio" name="pay" value="wallet"><span data-t="wallet"></span><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></label>
+      </div></fieldset>
+      <div class="transfer" id="transfer" hidden>
+        <p data-t="transferHow"></p>
+        <dl>
+          <div><dt data-t="transferAmount"></dt><dd id="trAmount"></dd></div>
+          <div><dt data-t="transferTo"></dt><dd><bdi class="num" dir="ltr" id="trNumber"></bdi><button type="button" class="icon-btn" data-action="copyWallet" data-t-aria="copyNumber"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg></button></dd></div>
+          <div id="trNameRow"><dt data-t="transferName"></dt><dd><bdi id="trName"></bdi></dd></div>
+        </dl>
+        <div>
+          <label class="upload"><input type="file" id="receipt" accept="image/*" aria-describedby="receiptErr"><span id="receiptPic"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg></span><span><b id="receiptTitle"></b><small data-t="receiptHint"></small></span></label>
+          <p class="err" id="receiptErr" role="alert" hidden></p>
+        </div>
+      </div>
       <p class="err" id="orderErr" role="alert" hidden></p>
       <button class="btn btn-peach btn-block" style="min-height:52px" id="orderBtn" data-t="confirm"></button>
     </form>
@@ -1036,8 +1069,8 @@ const STORE = {
      Or a fixed end such as '2027-01-31T23:59:59+02:00' (the section hides afterwards). */
   flashEndsAt: null,
 
-  /* Shown in the footer. Checkout currently supports cash on delivery only. */
-  payments: [{ ar: 'الدفع عند الاستلام', en: 'Cash on Delivery' }]
+  /* Mobile wallet transfers: filled from the Sheet (settings tab). null = cash on delivery only. */
+  wallet: null
 };
 
 const SLIDES = [
@@ -1158,7 +1191,7 @@ const TEXT = {
     sortFeatured: 'الترتيب: المميز', sortAsc: 'السعر: من الأقل', sortDesc: 'السعر: من الأعلى', sortRating: 'الأعلى تقييماً',
     add: 'أضيفي للسلة', added: 'تمت الإضافة', quick: 'معاينة سريعة', wishAdd: 'أضيفي للمفضلة', ratingLabel: (r, n) => `التقييم ${r} من 5، ${n} تقييم`, nowPrice: 'السعر الحالي', oldPrice: 'السعر قبل الخصم',
     emptyTitle: 'لم نجد منتجات مطابقة', emptyText: 'جربي كلمة أخرى أو أزيلي الفلاتر.', emptyBtn: 'عرض كل المنتجات', wishEmptyTitle: 'المفضلة فارغة', wishEmptyText: 'اضغطي على القلب في أي منتج لحفظه هنا.',
-    brandsTitle: 'أشهر العلامات التجارية العالمية', brandsSub: 'موزع معتمد',
+    brandsTitle: 'أشهر العلامات التجارية العالمية', brandsSub: 'اختاري ماركتك المفضلة',
     newsTitle: 'اشتركي في نشرة ممزستور البريدية', newsText: () => STORE.promo.code ? `خصم ${STORE.promo.percent}% على أول طلب وإشعارات بالعروض الحصرية.` : 'إشعارات بالعروض الحصرية والمنتجات الجديدة.', newsPh: 'بريدك الإلكتروني', newsBtn: 'اشتراك',
     about: 'متجر متخصص في مستلزمات الأمهات والأطفال من أشهر العلامات العالمية الأصلية بأفضل الأسعار وتوصيل سريع في مصر.',
     fAbout: 'عن ممزستور', fUs: 'من نحن', fBrands: 'العلامات التجارية', fDeals: 'العروض والخصومات', fCare: 'خدمة العملاء', fShip: 'الشحن والتوصيل', fReturns: 'الاستبدال والاسترجاع', fFaq: 'الأسئلة الشائعة', fPopular: 'الأقسام الشائعة',
@@ -1167,7 +1200,7 @@ const TEXT = {
     shipLeft: x => `أضيفي بقيمة ${x} للحصول على شحن مجاني`, shipFree: 'حصلتِ على شحن مجاني لهذا الطلب', remove: 'حذف من السلة', plus: 'زيادة الكمية', minus: 'تقليل الكمية',
     promoPh: 'كود الخصم', apply: 'تطبيق', promoOn: 'تم تطبيق الخصم', promoRemove: 'إزالة كود الخصم', promoErr: 'كود الخصم غير صالح. تأكدي من كتابته وحاولي مرة أخرى.',
     subtotal: 'المجموع الفرعي', discount: () => `الخصم (${STORE.promo.percent}%)`, ship: 'الشحن', free: 'مجاني', total: 'الإجمالي', checkout: 'إتمام الطلب',
-    checkoutTitle: 'إتمام الطلب', checkoutLead: 'أدخلي بيانات التوصيل لتأكيد طلبك', fName: 'الاسم بالكامل', fPhone: 'رقم الموبايل', fAddress: 'العنوان بالتفصيل', addressPh: 'المحافظة، المنطقة، الشارع، رقم المبنى والشقة', payWith: 'طريقة الدفع', confirm: 'تأكيد الطلب',
+    checkoutTitle: 'إتمام الطلب', checkoutLead: 'أدخلي بيانات التوصيل لتأكيد طلبك', fName: 'الاسم بالكامل', fPhone: 'رقم الموبايل', fAddress: 'العنوان بالتفصيل', addressPh: 'المحافظة، المنطقة، الشارع، رقم المبنى والشقة', payWith: 'طريقة الدفع', wallet: 'محفظة إلكترونية', transferHow: 'حوّلي المبلغ من محفظتك على الرقم التالي، ثم أرفقي صورة التحويل.', transferAmount: 'المبلغ', transferTo: 'رقم المحفظة', transferName: 'اسم المستفيد', copyNumber: 'نسخ الرقم', tNumber: 'تم نسخ الرقم', receiptAdd: 'إرفاق صورة التحويل (إجباري)', receiptOk: 'تم إرفاق الصورة', receiptHint: 'لقطة شاشة يظهر فيها المبلغ والتاريخ', errReceipt: 'أرفقي صورة التحويل لإكمال الطلب', errImage: 'تعذّر فتح الصورة. اختاري صورة بصيغة JPG أو PNG', paidAlready: () => ` إذا كنتِ قد حوّلتِ المبلغ بالفعل، راسلينا على ${STORE.email}`, okWallet: 'استلمنا طلبك وصورة التحويل. سنراجع التحويل ونتواصل معكِ للتأكيد. رقم طلبك:', okWalletTitle: 'تم استلام طلبك', confirm: 'تأكيد الطلب',
     errName: 'اكتبي الاسم بالكامل', errPhone: 'اكتبي رقم موبايل مصري من 11 رقماً يبدأ بـ 01', errAddress: 'اكتبي العنوان بالتفصيل ليصل المندوب بسهولة', soldOut: 'نفدت الكمية', errChanged: 'تغيّر سعر أو مخزون أحد المنتجات. راجعي الإجمالي الجديد ثم أكدي الطلب مرة أخرى.', cartChanged: 'لم تعد منتجات السلة متوفرة', errSend: 'لم نتمكن من إرسال طلبك. تأكدي من الاتصال بالإنترنت وحاولي مرة أخرى.',
     okTitle: 'تم تأكيد طلبك بنجاح', okText: 'شكراً لتسوقك من ممزستور. سيتواصل معكِ مندوبنا قريباً. رقم طلبك:', back: 'العودة للتسوق',
     demo: 'وضع تجريبي: لم يتم إرسال هذا الطلب. أضيفي رابط endpoint في إعدادات المتجر قبل الإطلاق.', demoNews: 'وضع تجريبي: لم يتم حفظ البريد الإلكتروني.',
@@ -1180,7 +1213,7 @@ const TEXT = {
       ['about', 'من نحن', TEXT.ar.about],
       ['shipping', 'الشحن والتوصيل', `نوصل الطلبات خلال 24 إلى 48 ساعة. رسوم الشحن ${money(STORE.shipping.fee)}، والشحن مجاني للطلبات من ${money(STORE.shipping.freeFrom)}.`],
       ['returns', 'الاستبدال والاسترجاع', `يمكنك إرجاع المنتجات مجاناً خلال ${STORE.returnsDays} يوماً من الاستلام.`],
-      ['faq', 'كيف أدفع؟', 'الدفع نقداً عند استلام الطلب.'],
+      ['faq', 'كيف أدفع؟', STORE.wallet ? 'نقداً عند استلام الطلب، أو بالتحويل على محفظة إلكترونية مع إرفاق صورة التحويل.' : 'الدفع نقداً عند استلام الطلب.'],
       ['promo', 'كيف أستخدم كود الخصم؟', `أضيفي منتجاتك إلى السلة، ثم اكتبي الكود ${STORE.promo.code} واضغطي "تطبيق".`],
       ['contact', 'كيف أتواصل معكم؟', `راسلينا على ${STORE.email}`]]
   },
@@ -1201,7 +1234,7 @@ const TEXT = {
     sortFeatured: 'Sort: Featured', sortAsc: 'Price: low to high', sortDesc: 'Price: high to low', sortRating: 'Highest rated',
     add: 'Add to cart', added: 'Added', quick: 'Quick view', wishAdd: 'Add to wishlist', ratingLabel: (r, n) => `Rated ${r} out of 5, ${n} reviews`, nowPrice: 'Current price', oldPrice: 'Original price',
     emptyTitle: 'No matching products', emptyText: 'Try another word or remove the filters.', emptyBtn: 'View all products', wishEmptyTitle: 'Your wishlist is empty', wishEmptyText: 'Tap the heart on any product to save it here.',
-    brandsTitle: 'Top international brands', brandsSub: 'Authorized retailer',
+    brandsTitle: 'Top international brands', brandsSub: 'Pick your favorite brand',
     newsTitle: 'Subscribe to the Mumzstore newsletter', newsText: () => STORE.promo.code ? `${STORE.promo.percent}% off your first order, plus early access to exclusive deals.` : 'Early access to exclusive deals and new products.', newsPh: 'Your email address', newsBtn: 'Subscribe',
     about: 'A store for authentic mom and baby essentials from well-known international brands, at the best prices with fast delivery across Egypt.',
     fAbout: 'About Mumzstore', fUs: 'About us', fBrands: 'Brands', fDeals: 'Deals and offers', fCare: 'Customer care', fShip: 'Shipping and delivery', fReturns: 'Returns and exchanges', fFaq: 'FAQs', fPopular: 'Popular categories',
@@ -1210,7 +1243,7 @@ const TEXT = {
     shipLeft: x => `Add ${x} more for free shipping`, shipFree: 'You have free shipping on this order', remove: 'Remove from cart', plus: 'Increase quantity', minus: 'Decrease quantity',
     promoPh: 'Promo code', apply: 'Apply', promoOn: 'applied', promoRemove: 'Remove promo code', promoErr: 'That code is not valid. Check the spelling and try again.',
     subtotal: 'Subtotal', discount: () => `Discount (${STORE.promo.percent}%)`, ship: 'Shipping', free: 'Free', total: 'Total', checkout: 'Checkout',
-    checkoutTitle: 'Checkout', checkoutLead: 'Enter your delivery details to confirm your order', fName: 'Full name', fPhone: 'Mobile number', fAddress: 'Delivery address', addressPh: 'Governorate, area, street, building and apartment', payWith: 'Payment method', confirm: 'Confirm order',
+    checkoutTitle: 'Checkout', checkoutLead: 'Enter your delivery details to confirm your order', fName: 'Full name', fPhone: 'Mobile number', fAddress: 'Delivery address', addressPh: 'Governorate, area, street, building and apartment', payWith: 'Payment method', wallet: 'Mobile wallet', transferHow: 'Send the amount from your wallet to this number, then attach a screenshot of the transfer.', transferAmount: 'Amount', transferTo: 'Wallet number', transferName: 'Recipient name', copyNumber: 'Copy number', tNumber: 'Number copied', receiptAdd: 'Attach transfer screenshot (required)', receiptOk: 'Screenshot attached', receiptHint: 'It should show the amount and date', errReceipt: 'Attach the transfer screenshot to complete your order', errImage: 'We could not open that image. Choose a JPG or PNG', paidAlready: () => ` If you have already sent the money, email us at ${STORE.email}`, okWallet: 'We have your order and transfer screenshot. We will check the transfer and contact you to confirm. Your order number:', okWalletTitle: 'Order received', confirm: 'Confirm order',
     errName: 'Enter your full name', errPhone: 'Enter an 11-digit Egyptian mobile number starting with 01', errAddress: 'Enter your full address so the courier can find you', soldOut: 'Sold out', errChanged: 'A price or stock level has changed. Review the new total, then confirm again.', cartChanged: 'The items in your cart are no longer available', errSend: 'We could not send your order. Check your connection and try again.',
     okTitle: 'Order confirmed', okText: 'Thank you for shopping with Mumzstore. We will contact you soon. Your order number:', back: 'Continue shopping',
     demo: 'Demo mode: this order was not sent. Add your endpoint URL in the store settings before launch.', demoNews: 'Demo mode: this email was not saved.',
@@ -1223,7 +1256,7 @@ const TEXT = {
       ['about', 'About us', TEXT.en.about],
       ['shipping', 'Shipping and delivery', `Orders arrive within 24 to 48 hours. Shipping is ${money(STORE.shipping.fee)}, and free on orders from ${money(STORE.shipping.freeFrom)}.`],
       ['returns', 'Returns and exchanges', `You can return products free of charge within ${STORE.returnsDays} days of delivery.`],
-      ['faq', 'How do I pay?', 'In cash, when your order arrives.'],
+      ['faq', 'How do I pay?', STORE.wallet ? 'In cash when your order arrives, or by mobile wallet transfer with a screenshot attached.' : 'In cash, when your order arrives.'],
       ['promo', 'How do I use a promo code?', `Add products to your cart, enter ${STORE.promo.code}, then select "Apply".`],
       ['contact', 'How do I contact you?', `Email us at ${STORE.email}`]]
   }
@@ -1316,7 +1349,7 @@ function applyLanguage() {
   $('bundlePrice').textContent = money(BUNDLE.price);
   $('bundleBtn').disabled = maxQty(BUNDLE) < 1; $('bundleBtn').textContent = t(maxQty(BUNDLE) < 1 ? 'soldOut' : 'p1Cta');
   $('bundle').hidden = !!BUNDLE.off; $('promos').classList.toggle('is-single', !!BUNDLE.off);
-  $('pay').innerHTML = STORE.payments.map(p => `<li>${icon('cash', 'i-sm')}${esc(L(p))}</li>`).join('');
+  $('pay').innerHTML = `<li>${icon('cash', 'i-sm')}${esc(t('cod'))}</li>` + (STORE.wallet ? `<li>${icon('phone', 'i-sm')}${esc(t('wallet'))}</li>` : '');
   $('footCats').innerHTML = ['strollers', 'feeding', 'toys', 'fashion'].map(id => { const c = CATEGORIES.find(x => x.id === id); return `<li><button type="button" data-action="category" data-id="${id}">${esc(L(c.name))}</button></li>`; }).join('');
   $('faq').innerHTML = t('faq').filter(f => f[0] !== 'promo' || STORE.promo.code).map(([id, q, a]) => `<details name="faq" data-topic="${id}"><summary>${esc(q)}${icon('down')}</summary><p>${esc(a)}</p></details>`).join('');
   $('brands').innerHTML = BRANDS.map(b => `<li><button type="button" data-action="brand" data-id="${esc(b.name)}"><b>${esc(b.name)}</b><span>${esc(L(b.tag))}</span></button></li>`).join('');
@@ -1696,7 +1729,7 @@ function toggleWish(id) {
 async function send(payload) {
   if (!STORE.endpoint) { await new Promise(r => setTimeout(r, 600)); return { demo: true }; }
   /* text/plain avoids a CORS preflight, which Apps Script does not answer */
-  const res = await fetch(STORE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(30000) });
+  const res = await fetch(STORE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(60000) });
   const data = await res.json();
   if (!data.ok) throw Object.assign(new Error('Request refused'), { data });
   return data;
@@ -1718,14 +1751,14 @@ function applyCatalog(c, redraw = true) {
   PRODUCTS.splice(0, PRODUCTS.length, ...c.products.filter(p => p !== b));
   if (b) Object.assign(BUNDLE, b);
   BUNDLE.off = !b;
-  Object.assign(STORE, { promo: set.promo, shipping: set.shipping, returnsDays: set.returnsDays, flashEndsAt: set.flashEndsAt });
+  Object.assign(STORE, { promo: set.promo, shipping: set.shipping, returnsDays: set.returnsDays, flashEndsAt: set.flashEndsAt, wallet: set.wallet || null });
   if (!redraw) return;
   pruneCart(); save();
   const typed = $('search').value;
   applyLanguage(); tick();
   $('search').value = typed; $('searchClear').hidden = !typed;
   if ($('checkout').open && !$('coForm').hidden) {
-    if (state.cart.length) $('coSums').innerHTML = sumsHTML(totals());
+    if (state.cart.length) { $('coSums').innerHTML = sumsHTML(totals()); renderPayment(); }
     else { $('checkout').close(); toast(t('cartChanged')); }
   }
 }
@@ -1757,10 +1790,33 @@ function checkField(id) {
   $(id).setAttribute('aria-invalid', !!err); box.hidden = !err; box.textContent = err ? t(err) : '';
   return !err;
 }
+/* --- Payment method and transfer screenshot --- */
+let receipt = '';
+const payMethod = () => STORE.wallet && document.querySelector('[name="pay"]:checked').value === 'wallet' ? 'wallet' : 'cod';
+function renderPayment() {
+  const w = STORE.wallet;
+  $('payWallet').hidden = !w;
+  if (!w) document.querySelector('[name="pay"][value="cod"]').checked = true;
+  $('transfer').hidden = payMethod() !== 'wallet';
+  $('trAmount').textContent = money(totals().total);
+  $('trNumber').textContent = w ? w.number : ''; $('trName').textContent = w ? w.name : ''; $('trNameRow').hidden = !w?.name;
+  $('receiptTitle').textContent = t(receipt ? 'receiptOk' : 'receiptAdd');
+  $('receiptPic').innerHTML = receipt ? `<img src="${receipt}" alt="">` : icon('upload');
+}
+/* Shrinks the photo before sending, so it uploads quickly on mobile data */
+async function readReceipt(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .82);
+}
+function receiptError(key) { $('receiptErr').hidden = !key; $('receiptErr').textContent = key ? t(key) : ''; $('receipt').setAttribute('aria-invalid', !!key); }
 function openCheckout() {
   if (!state.cart.length) return;
   $('coForm').hidden = false; $('coDone').hidden = true; $('orderErr').hidden = true;
   Object.keys(RULES).forEach(id => { $(id).removeAttribute('aria-invalid'); $(id + 'Err').hidden = true; });
+  receiptError(''); renderPayment(); loadCatalog();
   $('coSums').innerHTML = sumsHTML(totals());
   openDialog('checkout'); $('fName').focus();
 }
@@ -1770,30 +1826,33 @@ async function submitOrder(e) {
   const btn = $('orderBtn');
   if (btn.getAttribute('aria-busy') === 'true') return;
   const bad = Object.keys(RULES).filter(id => !checkField(id));
+  const pay = payMethod(), noReceipt = pay === 'wallet' && !receipt;
+  receiptError(noReceipt ? 'errReceipt' : '');
   if (bad.length) return $(bad[0]).focus();
+  if (noReceipt) return $('receipt').focus();
   const s = totals();
   /* Retrying the same order keeps its number, so a lost reply never creates a duplicate */
-  const sig = JSON.stringify([state.cart, s.total, ...Object.keys(RULES).map(id => $(id).value)]);
+  const sig = JSON.stringify([state.cart, s.total, pay, receipt.length, ...Object.keys(RULES).map(id => $(id).value)]);
   if (sig !== lastOrder.sig) lastOrder = { sig, ref: 'MZ-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 90 + 10) };
   const ref = lastOrder.ref;
   btn.setAttribute('aria-busy', 'true'); $('orderErr').hidden = true;
   try {
     const { demo } = await send({
-      type: 'order', ref, date: new Date().toISOString(), lang: state.lang, payment: 'cod',
+      type: 'order', ref, date: new Date().toISOString(), lang: state.lang, payment: pay, receipt: pay === 'wallet' ? receipt : '',
       name: $('fName').value.trim(), phone: cleanPhone($('fPhone').value), address: $('fAddress').value.trim(),
       items: state.cart.map(i => { const p = findProduct(i.id); return { id: p.id, name: p.name.en, opt: i.opt, option: p.options[i.opt].en, qty: i.qty, price: p.price }; }),
       promo: state.promo ? STORE.promo.code : '', subtotal: s.subtotal, discount: s.discount, shipping: s.shipping, total: s.total
     });
     lastOrder = { sig: '', ref: '' };
-    state.cart = []; state.promo = false; renderCart(); save(); $('orderForm').reset();
+    state.cart = []; state.promo = false; renderCart(); save(); $('orderForm').reset(); receipt = '';
     $('coForm').hidden = true; $('coDone').hidden = false;
-    $('coDone').innerHTML = `<div class="done-mark">${icon('check')}</div><h2>${esc(t('okTitle'))}</h2><p>${esc(t('okText'))}</p><span class="ref">${ref}</span>${demo ? `<p class="demo">${esc(t('demo'))}</p>` : ''}<div><button type="button" class="btn btn-peach" data-action="close">${esc(t('back'))}</button></div>`;
+    $('coDone').innerHTML = `<div class="done-mark">${icon('check')}</div><h2>${esc(t(pay === 'wallet' ? 'okWalletTitle' : 'okTitle'))}</h2><p>${esc(t(pay === 'wallet' ? 'okWallet' : 'okText'))}</p><span class="ref">${ref}</span>${demo ? `<p class="demo">${esc(t('demo'))}</p>` : ''}<div><button type="button" class="btn btn-peach" data-action="close">${esc(t('back'))}</button></div>`;
     $('coDone').focus();
     loadCatalog();
   } catch (err) {
     const changed = err.data?.code === 'changed';
     if (changed) applyCatalog(err.data.catalog);
-    $('orderErr').textContent = t(changed ? 'errChanged' : 'errSend'); $('orderErr').hidden = false;
+    $('orderErr').textContent = t(changed ? 'errChanged' : 'errSend') + (changed && pay === 'wallet' ? t('paidAlready') : ''); $('orderErr').hidden = false;
   } finally { btn.removeAttribute('aria-busy'); }
 }
 
@@ -1849,6 +1908,7 @@ const ACTIONS = {
   removePromo() { state.promo = false; renderCart(); save(); $('promoInput').value = ''; $('promoInput').focus(); },
   account() { toast(t('tAccount')); },
   async copyPromo() { try { await navigator.clipboard.writeText(STORE.promo.code); toast(t('tCopied', STORE.promo.code)); } catch (e) { toast(STORE.promo.code); } },
+  async copyWallet() { try { await navigator.clipboard.writeText(STORE.wallet.number); toast(t('tNumber')); } catch (e) { toast(STORE.wallet.number); } },
   slide(el) { showSlide(+el.dataset.id); restartAuto(); },
   nextSlide() { showSlide(slide + 1); restartAuto(); },
   prevSlide() { showSlide(slide - 1); restartAuto(); },
@@ -1885,6 +1945,13 @@ $('promoForm').addEventListener('submit', e => {
 });
 $('promoInput').addEventListener('input', () => { $('promoErr').hidden = true; });
 $('orderForm').addEventListener('submit', submitOrder);
+document.querySelectorAll('[name="pay"]').forEach(x => x.addEventListener('change', () => { receiptError(''); renderPayment(); }));
+$('receipt').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try { receipt = await readReceipt(file); receiptError(''); } catch (err) { receipt = ''; receiptError('errImage'); }
+  renderPayment();
+});
 Object.keys(RULES).forEach(id => $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid') === 'true') checkField(id); }));
 $('newsForm').addEventListener('submit', async e => {
   e.preventDefault();
