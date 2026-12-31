@@ -340,9 +340,28 @@ html[lang="en"] .card-title { font-weight: 400; line-height: 1.55; }
 .gal-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--tile); }
 .gal-track::-webkit-scrollbar { display: none; }
 .gal-item { flex: 0 0 100%; aspect-ratio: 1; max-height: 680px; scroll-snap-align: center; }
-.gal-thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-.gal-thumbs button { width: 76px; height: 86px; border-bottom: 2px solid transparent; }
-.gal-thumbs button[aria-current="true"] { border-color: var(--wine); }
+.gal-frame { position: relative; }
+.gal-nav { position: absolute; z-index: 1; top: 50%; margin-top: -23px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--wine); transition: background-color .2s; }
+.gal-nav:hover { background: var(--white); }
+.gal-prev { inset-inline-start: 14px; }
+.gal-next { inset-inline-end: 14px; }
+.gal-count { position: absolute; z-index: 1; bottom: 12px; inset-inline-end: 16px; font-size: var(--fs-xs); color: var(--wine); font-variant-numeric: tabular-nums; }
+.gal-thumbs { display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.gal-thumbs::-webkit-scrollbar { display: none; }
+.gal-thumbs button { width: 76px; height: 86px; }
+.gal-thumbs button::after { content: ''; position: absolute; inset: 0; border: 1px solid transparent; transition: border-color .2s; }
+.gal-thumbs button:hover::after { border-color: var(--line-strong); }
+.gal-thumbs button[aria-current="true"]::after { border-color: var(--wine); border-width: 2px; }
+.gal-thumbs button:focus-visible { outline-offset: -4px; }
+.gallery.is-fresh .gal-track { animation: appear .35s ease-out; }
+@keyframes appear { from { opacity: .25; } }
+@media (min-width: 1024px) {
+  /* Thumbnails stand beside the photo */
+  .gallery:has(.gal-thumbs) { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; }
+  .gal-frame { grid-area: 1 / 2; }
+  .gal-thumbs { grid-area: 1 / 1; flex-direction: column; height: 0; min-height: 100%; margin: 0; overflow: hidden auto; }
+  .gal-thumbs button { width: 78px; height: 88px; }
+}
 .pdp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--fs-sm); }
 .pdp-top .brand { min-height: 40px; display: inline-flex; align-items: center; }
 .pdp-top button.brand:hover { color: var(--wine); text-decoration: underline; text-underline-offset: 5px; }
@@ -458,8 +477,11 @@ dialog[open]::backdrop { opacity: 1; }
 .opts > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .opts label { position: relative; cursor: pointer; }
 .opts input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.opts span { display: grid; place-items: center; min-height: 46px; padding-inline: 18px; border: 1px solid var(--line-strong); border-radius: var(--r); font-size: var(--fs-sm); font-weight: 400; transition: border-color .15s, background-color .15s; }
-.opts label:hover span { border-color: var(--wine); }
+.opts label > span { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding-inline: 18px; border: 1px solid var(--line-strong); border-radius: var(--r); font-size: var(--fs-sm); font-weight: 400; transition: border-color .15s, background-color .15s; }
+.opts label:hover > span { border-color: var(--wine); }
+/* Options that have their own photos show a small one */
+.opts .thumb { width: 44px; height: 50px; }
+.opts .has-photo > span { padding-inline: 5px 16px; min-height: 60px; }
 .opts input:checked + span { border-color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine); color: var(--wine); }
 .opts input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 3px; }
 .qv-buy { display: flex; gap: 10px; margin-top: 24px; }
@@ -986,7 +1008,8 @@ const BRANDS = [
    rating    shown only when both rating and reviews are filled in (use real reviews only)
    image     optional photo URL. Without it the illustration in "art" is shown.
    stockLeft pieces available. The cart will not let shoppers exceed it.
-   images    optional extra photos for the product page: ['images/1b.jpg', ...]
+   images    optional photos shown with every option: ['images/1b.jpg', ...]
+   photos    optional photos per option, in the order of options: [['blue-1.jpg', ...], ['pink-1.jpg', ...]]
    features  optional bullet points: [{ ar, en }, ...]
    article   optional article: [{ title: { ar, en }, text: { ar, en }, image }, ...]
    specs     optional table rows written as 'Label: value': [{ ar, en }, ...]
@@ -1081,7 +1104,7 @@ const TEXT = {
     demo: 'وضع تجريبي: لم يتم إرسال هذا الطلب. أضيفي رابط endpoint في إعدادات المتجر قبل الإطلاق.', demoNews: 'وضع تجريبي: لم يتم حفظ البريد الإلكتروني.',
     option: 'المقاس / الخيار', qty: 'الكمية', inStock: 'متوفر في المخزون', save: x => `وفّري ${x}`, noteShip: () => `توصيل خلال 24 إلى 48 ساعة، مجاناً من ${money(STORE.shipping.freeFrom)}`, noteReturn: () => `استرجاع مجاني خلال ${STORE.returnsDays} يوماً`,
     tAdded: 'تمت الإضافة إلى السلة', viewCart: 'عرض السلة', tMax: n => 'أقصى كمية متاحة: ' + arCount(n, 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة'), tWishOn: 'تم الحفظ في المفضلة', tWishOff: 'تمت الإزالة من المفضلة', tCopied: c => `تم نسخ الكود ${c}`, tNews: 'شكراً لاشتراكك في نشرة ممزستور', tRemoved: 'تم حذف المنتج', undo: 'تراجع',
-    home: 'الرئيسية', crumbs: 'مسار الصفحة', buyNow: 'اشتري الآن', share: 'مشاركة المنتج', tLink: 'تم نسخ رابط المنتج', fullDetails: 'عرض كل التفاصيل', photoN: n => `الصورة ${n}`,
+    home: 'الرئيسية', crumbs: 'مسار الصفحة', buyNow: 'اشتري الآن', share: 'مشاركة المنتج', tLink: 'تم نسخ رابط المنتج', fullDetails: 'عرض كل التفاصيل', photoN: n => `الصورة ${n}`, photoPrev: 'الصورة السابقة', photoNext: 'الصورة التالية',
     articleTitle: 'كل ما تحتاجين معرفته عن المنتج', readArticle: 'اقرئي عن المنتج', descTitle: 'وصف المنتج', featTitle: 'المميزات', specTitle: 'المواصفات', related: 'منتجات قد تعجبك', goneTitle: 'المنتج غير متوفر', goneText: 'ربما تم إيقافه أو تغيّر رابطه. تصفحي باقي المنتجات.',
     helpTitle: 'المساعدة',
     faq: () => [
@@ -1124,7 +1147,7 @@ const TEXT = {
     demo: 'Demo mode: this order was not sent. Add your endpoint URL in the store settings before launch.', demoNews: 'Demo mode: this email was not saved.',
     option: 'Size / option', qty: 'Quantity', inStock: 'In stock', save: x => `Save ${x}`, noteShip: () => `Delivery in 24 to 48 hours, free from ${money(STORE.shipping.freeFrom)}`, noteReturn: () => `Free returns for ${STORE.returnsDays} days`,
     tAdded: 'Added to cart', viewCart: 'View cart', tMax: n => `Maximum available: ${n}`, tWishOn: 'Saved to wishlist', tWishOff: 'Removed from wishlist', tCopied: c => `Code ${c} copied`, tNews: 'Thanks for subscribing to Mumzstore', tRemoved: 'Item removed', undo: 'Undo',
-    home: 'Home', crumbs: 'Breadcrumb', buyNow: 'Buy now', share: 'Share product', tLink: 'Product link copied', fullDetails: 'View full details', photoN: n => `Photo ${n}`,
+    home: 'Home', crumbs: 'Breadcrumb', buyNow: 'Buy now', share: 'Share product', tLink: 'Product link copied', fullDetails: 'View full details', photoN: n => `Photo ${n}`, photoPrev: 'Previous photo', photoNext: 'Next photo',
     articleTitle: 'All about this product', readArticle: 'Read about it', descTitle: 'Description', featTitle: 'Features', specTitle: 'Specifications', related: 'You may also like', goneTitle: 'This product is not available', goneText: 'It may have been discontinued or its link may have changed. Browse our other products.',
     helpTitle: 'Help',
     faq: () => [
@@ -1158,6 +1181,12 @@ const hasReviews = () => PRODUCTS.some(p => p.rating && p.reviews);
 const sharp = (url, size) => url.replace(/^(https:\/\/m\.media-amazon\.com\/images\/I\/[^./]+)\._[^/]*_\.(\w+)$/, `$1._AC_SL${size}_.$2`);
 const productUrl = id => `#/p/${id}`;
 const maxQty = p => Math.min(p.stockLeft ?? STORE.maxPerItem, STORE.maxPerItem);
+/* Photos of a chosen option. An option without photos of its own shows the main photo.
+   Photos from the "all options" row always come last. */
+const optionPhotos = (p, opt) => p.photos?.[opt]?.length ? p.photos[opt] : [p.image].filter(Boolean);
+const galleryPhotos = (p, opt) => [...new Set([...optionPhotos(p, opt), ...(p.images || [])])];
+const asPhoto = (p, image) => ({ image, art: p.art, scene: image === p.image && isScene(p) });
+const optionPicture = (p, opt, size) => { const image = optionPhotos(p, opt)[0]; return image ? picture(asPhoto(p, image), size) : drawing(p.art); };
 const drawing = art => `<svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${art}"/></svg>`;
 const picture = (p, size = 800) => p.image ? `<img src="${esc(sharp(p.image, size))}" alt="" loading="lazy" data-raw="${esc(p.image)}" data-art="${esc(p.art)}"${p.scene || isScene(p) ? ' class="is-scene"' : ''}>` : drawing(p.art);
 
@@ -1380,7 +1409,7 @@ function tick() {
    ========================================================================== */
 /* Quick view and the product page share these controls. Each keeps its own choice in "buy". */
 const buy = { qv: null, pdp: null };
-const optionsHTML = (p, where) => p.options.length < 2 ? '' : `<fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div>${p.options.map((o, i) => `<label><input type="radio" name="opt-${where}" value="${i}"${i === buy[where].opt ? ' checked' : ''}><span>${esc(L(o))}</span></label>`).join('')}</div></fieldset>`;
+const optionsHTML = (p, where) => p.options.length < 2 ? '' : `<fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div>${p.options.map((o, i) => `<label${p.photos?.[i]?.length ? ' class="has-photo"' : ''}><input type="radio" name="opt-${where}" value="${i}"${i === buy[where].opt ? ' checked' : ''}><span>${p.photos?.[i]?.length ? `<i class="thumb">${optionPicture(p, i, 200)}</i>` : ''}${esc(L(o))}</span></label>`).join('')}</div></fieldset>`;
 const stepperHTML = (p, where) => { const q = buy[where].qty; return `<div class="stepper" role="group" aria-label="${esc(t('qty'))}"><button type="button" data-action="buyQty" data-id="-1" aria-label="${esc(t('minus'))}"${q <= 1 ? ' disabled' : ''}>${icon('minus', 'i-sm')}</button><output aria-live="polite">${q}</output><button type="button" data-action="buyQty" data-id="1" aria-label="${esc(t('plus'))}"${q >= maxQty(p) ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div>`; };
 const buyBtnHTML = (p, cls = '') => `<button type="button" class="btn btn-main ${cls}" data-action="buyAdd"${maxQty(p) < 1 ? ' disabled' : ''}>${esc(t(maxQty(p) < 1 ? 'soldOut' : 'add'))}</button>`;
 const notesHTML = p => `<ul class="qv-notes">${maxQty(p) < 1 ? '' : `<li>${icon('check')}${esc(p.stockLeft != null && p.stockLeft <= 5 ? t('left', p.stockLeft) : t('inStock'))}</li>`}<li>${icon('truck')}${esc(t('noteShip'))}</li><li>${icon('return')}${esc(t('noteReturn'))}</li></ul>`;
@@ -1392,7 +1421,7 @@ function openQuick(id) {
   $('qvBody').innerHTML = `
     <div class="qv" data-buy="qv">
       <button type="button" class="icon-btn qv-close" data-action="close" aria-label="${esc(t('close'))}">${icon('close')}</button>
-      <div class="qv-media tile">${picture(p, 1000)}</div>
+      <div class="qv-media tile">${optionPicture(p, 0, 1000)}</div>
       <div class="qv-body">
         <div class="qv-top"><span class="brand">${esc(p.brand)}</span>${ratingHTML(p)}</div>
         <h2 id="qvTitle">${esc(L(p.name))}</h2>
@@ -1424,6 +1453,46 @@ const articlePart = a => {
   return a.image ? `<section class="article-part has-photo"><figure><img src="${esc(a.image)}" alt="" loading="lazy" data-photo></figure><div>${title}${body}</div></section>`
     : `<section class="article-part${title ? '' : ' no-title'}">${title}${body}</section>`;
 };
+function galleryHTML(p) {
+  const list = galleryPhotos(p, buy.pdp.opt), many = list.length > 1, name = L(p.name);
+  const items = list.length ? list.map(x => asPhoto(p, x)) : [{ art: p.art }];
+  return `<div class="gal-frame"><div class="gal-track"${many ? ` tabindex="0" role="group" aria-label="${esc(name)}"` : ''}>${items.map((x, i) => `<div class="gal-item tile" data-photo-id="${i}">${picture(x, 1200).replace('alt=""', () => `alt="${esc(`${name}, ${t('photoN', i + 1)}`)}"`)}</div>`).join('')}</div>${many ? `<button type="button" class="gal-nav gal-prev" data-action="galStep" data-id="-1" aria-label="${esc(t('photoPrev'))}">${icon('back', 'flip')}</button><button type="button" class="gal-nav gal-next" data-action="galStep" data-id="1" aria-label="${esc(t('photoNext'))}">${icon('chev', 'flip')}</button><span class="gal-count" aria-hidden="true" dir="ltr"></span>` : ''}</div>
+    ${many ? `<div class="gal-thumbs">${items.map((x, i) => `<button type="button" class="thumb" data-action="photo" data-photo-id="${i}" aria-label="${esc(t('photoN', i + 1))}">${picture(x, 300)}</button>`).join('')}</div>` : ''}`;
+}
+/* The photo on screen: its place in the row */
+const galIndex = () => { const tr = document.querySelector('.gal-track'); return Math.round(Math.abs(tr.scrollLeft) / tr.clientWidth); };
+function galGo(n) {
+  const tr = document.querySelector('.gal-track'), item = tr.children[(n + tr.children.length) % tr.children.length];
+  tr.scrollBy({ left: item.getBoundingClientRect().left - tr.getBoundingClientRect().left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+function markPhoto() {
+  const thumbs = document.querySelector('.gal-thumbs');
+  if (!thumbs) return;
+  const n = galIndex(), now = thumbs.children[n];
+  [...thumbs.children].forEach((b, i) => b.setAttribute('aria-current', i === n));
+  document.querySelector('.gal-count').textContent = `${n + 1} / ${thumbs.children.length}`;
+  if (now) { const a = now.getBoundingClientRect(), b = thumbs.getBoundingClientRect(); thumbs.scrollBy({ left: a.left < b.left ? a.left - b.left : Math.max(0, a.right - b.right), top: a.top < b.top ? a.top - b.top : Math.max(0, a.bottom - b.bottom) }); }
+}
+function watchGallery() { document.querySelector('.gal-track').addEventListener('scroll', markPhoto, { passive: true }); markPhoto(); }
+/* A photo that does not load leaves the gallery, as long as another one remains */
+function dropPhoto(img) {
+  const id = img.closest('.gal-item, .gal-thumbs button')?.dataset.photoId, gallery = img.closest('.gallery');
+  if (id === undefined || !gallery || gallery.querySelectorAll('.gal-item').length < 2) return false;
+  gallery.querySelectorAll(`[data-photo-id="${id}"]`).forEach(x => x.remove());
+  if (gallery.querySelectorAll('.gal-item').length < 2) gallery.querySelectorAll('.gal-thumbs, .gal-nav, .gal-count').forEach(x => x.remove());
+  markPhoto();
+  return true;
+}
+/* A new colour or size was chosen: show its photos */
+function optionChosen(where) {
+  const p = findProduct(buy[where].id), opt = buy[where].opt;
+  if (!p?.photos) return;
+  if (where === 'qv') { $('qvBody').querySelector('.qv-media').innerHTML = optionPicture(p, opt, 1000); return; }
+  const g = document.querySelector('.gallery'), list = JSON.stringify(galleryPhotos(p, opt));
+  if (g.dataset.list === list) return;
+  g.dataset.list = list; g.classList.remove('is-fresh'); void g.offsetWidth; g.classList.add('is-fresh');
+  g.innerHTML = galleryHTML(p); watchGallery();
+}
 let pdpId = null, homeY = 0, barWatch = null;
 function renderPdp() {
   const box = $('pdp');
@@ -1437,8 +1506,6 @@ function renderPdp() {
   if (buy.pdp?.id !== p.id || !p.options[buy.pdp.opt]) buy.pdp = { id: p.id, opt: 0, qty: 1 };
   buy.pdp.qty = Math.max(1, Math.min(buy.pdp.qty, maxQty(p)));
   const cat = CATEGORIES.find(c => c.id === p.category), sold = maxQty(p) < 1, isBundle = p === BUNDLE;
-  const photos = [p.image, ...(p.images || [])].filter(Boolean);
-  const pics = photos.length ? photos.map((image, i) => ({ image, art: p.art, scene: !i && isScene(p), alt: `${L(p.name)}, ${t('photoN', i + 1)}` })) : [p];
   const specs = (p.specs || []).map(L).map(x => { const at = x.indexOf(':'); return at < 1 ? [x, ''] : [x.slice(0, at).trim(), x.slice(at + 1).trim()]; });
   const others = PRODUCTS.filter(x => x.id !== p.id);
   const score = x => (x.category === p.category ? 2 : 0) + (x.brand === p.brand ? 1 : 0);
@@ -1449,9 +1516,8 @@ function renderPdp() {
     <div class="wrap">
       <nav class="crumbs" aria-label="${esc(t('crumbs'))}"><button type="button" data-action="home">${esc(t('home'))}</button>${icon('chev', 'i-sm flip')}${cat ? `<button type="button" data-action="category" data-id="${cat.id}">${esc(L(cat.name))}</button>${icon('chev', 'i-sm flip')}` : ''}<span aria-current="page">${esc(L(p.name))}</span></nav>
       <article class="pdp" data-buy="pdp">
-        <div class="gallery">
-          <div class="gal-track"${pics.length > 1 ? ` tabindex="0" role="group" aria-label="${esc(L(p.name))}"` : ''}>${pics.map(x => `<div class="gal-item tile">${picture(x, 1200).replace('alt=""', () => `alt="${esc(x.alt || '')}"`)}</div>`).join('')}</div>
-          ${pics.length > 1 ? `<div class="gal-thumbs">${pics.map((x, i) => `<button type="button" data-action="photo" data-id="${i}" aria-current="${!i}" class="thumb" aria-label="${esc(t('photoN', i + 1))}">${picture(x, 300)}</button>`).join('')}</div>` : ''}
+        <div class="gallery" data-list="${esc(JSON.stringify(galleryPhotos(p, buy.pdp.opt)))}">
+          ${galleryHTML(p)}
         </div>
         <div>
           <div class="pdp-top">${BRANDS.some(b => b.name === p.brand) ? `<button type="button" class="brand" data-action="brand" data-id="${esc(p.brand)}">${esc(p.brand)}</button>` : `<span class="brand">${esc(p.brand)}</span>`}${ratingHTML(p)}</div>
@@ -1472,8 +1538,7 @@ function renderPdp() {
       </div>
       ${related.length ? `<section class="section" style="margin-top:calc(var(--section) / 2)"><div class="head"><h2>${esc(t('related'))}</h2></div><div class="grid">${related.map(cardHTML).join('')}</div></section>` : ''}
     </div>`;
-  const track = box.querySelector('.gal-track'), thumbs = [...box.querySelectorAll('.gal-thumbs button')];
-  if (thumbs.length) track.addEventListener('scroll', () => { const n = Math.round(Math.abs(track.scrollLeft) / track.clientWidth); thumbs.forEach((b, i) => b.setAttribute('aria-current', i === n)); }, { passive: true });
+  watchGallery();
   /* On phones, a buy bar appears once the main button has scrolled out of view above */
   barWatch?.disconnect();
   barWatch = new IntersectionObserver(([e]) => box.querySelector('.buybar')?.classList.toggle('is-on', !e.isIntersecting), { rootMargin: '-125px 0px 100000px 0px' });
@@ -1541,7 +1606,7 @@ function renderCart() {
       ? `<div class="cart-empty"><svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-bag"/></svg><h3>${esc(t('cartEmptyTitle'))}</h3><p>${esc(t('cartEmptyText'))}</p><button type="button" class="btn btn-main" data-action="close">${esc(t('cartEmptyBtn'))}</button></div>`
       : state.cart.map(i => {
         const p = findProduct(i.id), key = lineKey(i), name = esc(L(p.name));
-        return `<div class="line"><span class="thumb">${picture(p, 300)}</span><div>
+        return `<div class="line"><span class="thumb">${optionPicture(p, i.opt, 300)}</span><div>
           <div class="line-top"><div><h3><a href="${productUrl(i.id)}">${name}</a></h3><small>${esc(p.brand)} · ${esc(L(p.options[i.opt]))}</small></div><button type="button" class="icon-btn" data-action="removeLine" data-key="${key}" aria-label="${esc(t('remove'))}: ${name}">${icon('trash')}</button></div>
           <div class="line-end"><div class="stepper" role="group" aria-label="${esc(t('qty'))}: ${name}"><button type="button" data-action="lessLine" data-key="${key}" aria-label="${esc(t('minus'))}">${icon('minus', 'i-sm')}</button><output>${i.qty}</output><button type="button" data-action="moreLine" data-key="${key}" aria-label="${esc(t('plus'))}"${inCart(i.id) >= maxQty(p) ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div><span class="price">${money(p.price * i.qty)}</span></div>
         </div></div>`;
@@ -1742,7 +1807,8 @@ const ACTIONS = {
   buyAdd(el) { const where = el.closest('[data-buy]').dataset.buy, { id, opt, qty } = buy[where]; if (where === 'qv') $('quickView').close(); addToCart(id, opt, qty); },
   buyNow() { const { id, opt, qty } = buy.pdp; if (addToCart(id, opt, qty, true) || inCart(id)) openCheckout(); },
   product(el) { closeSuggest(); $('search').blur(); location.hash = productUrl(el.dataset.id); },
-  photo(el) { const track = document.querySelector('.gal-track'), item = track.children[el.dataset.id]; track.scrollBy({ left: item.getBoundingClientRect().left - track.getBoundingClientRect().left, behavior: 'smooth' }); },
+  photo(el) { galGo([...el.parentElement.children].indexOf(el)); },
+  galStep(el) { galGo(galIndex() + +el.dataset.id); },
   async share() {
     const p = findProduct(pdpId), url = location.href;
     try { if (navigator.share && matchMedia('(hover: none)').matches) await navigator.share({ title: L(p.name), url }); else { await navigator.clipboard.writeText(url); toast(t('tLink')); } }
@@ -1781,7 +1847,7 @@ document.addEventListener('error', e => {
   if (e.target.dataset?.photo !== undefined) { const part = e.target.closest('.article-part'); part.classList.remove('has-photo'); part.querySelector('figure').remove(); part.classList.add('no-title'); }
   const { raw, art } = e.target.dataset || {};
   if (raw && raw !== e.target.getAttribute('src')) e.target.src = raw;      /* no sharper copy: use the link from the Sheet */
-  else if (art) e.target.outerHTML = drawing(art);
+  else if (art && !dropPhoto(e.target)) e.target.outerHTML = drawing(art);
 }, true);
 /* Photos from your own site: if a corner is not white, the photo is a full scene and fills its frame */
 document.addEventListener('load', e => {
@@ -1804,7 +1870,7 @@ $('search').addEventListener('keydown', e => {
 $('searchForm').addEventListener('focusout', e => { if (e.relatedTarget && !$('searchForm').contains(e.relatedTarget)) closeSuggest(); });
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); submitSearch(); });
 $('sort').addEventListener('change', () => renderList());
-document.addEventListener('change', e => { const where = /^opt-(\w+)$/.exec(e.target.name || '')?.[1]; if (where) buy[where].opt = +e.target.value; });
+document.addEventListener('change', e => { const where = /^opt-(\w+)$/.exec(e.target.name || '')?.[1]; if (where) { buy[where].opt = +e.target.value; optionChosen(where); } });
 $('promoForm').addEventListener('submit', e => {
   e.preventDefault();
   const ok = !!STORE.promo.code && $('promoInput').value.trim().toUpperCase() === STORE.promo.code;
