@@ -1053,7 +1053,7 @@ html[lang="en"] .faq summary { font-weight: 500; }
    Every customer-facing text is written as { ar: '...', en: '...' }.
    ========================================================================== */
 const STORE = {
-  email: 'support@mumzstore.com',
+  email: 'Mumzstore@gmail.com',
   promo: { code: 'MUMZ10', percent: 10 },
   shipping: { fee: 50, freeFrom: 1000 },
   returnsDays: 14,
@@ -1831,13 +1831,14 @@ async function submitOrder(e) {
   if (bad.length) return $(bad[0]).focus();
   if (noReceipt) return $('receipt').focus();
   const s = totals();
-  /* Retrying the same order keeps its number, so a lost reply never creates a duplicate */
+  /* A hidden send code: retrying the same order reuses it, so a lost reply never creates a duplicate.
+     The order number the shopper sees (MZ-1001, MZ-1002...) comes from the Sheet. */
   const sig = JSON.stringify([state.cart, s.total, pay, receipt.length, ...Object.keys(RULES).map(id => $(id).value)]);
-  if (sig !== lastOrder.sig) lastOrder = { sig, ref: 'MZ-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 90 + 10) };
+  if (sig !== lastOrder.sig) lastOrder = { sig, ref: 'MZ-' + [...crypto.getRandomValues(new Uint8Array(12))].map(n => (n % 36).toString(36)).join('').toUpperCase() };
   const ref = lastOrder.ref;
   btn.setAttribute('aria-busy', 'true'); $('orderErr').hidden = true;
   try {
-    const { demo } = await send({
+    const { demo, ref: number = 'MZ-1001' } = await send({
       type: 'order', ref, date: new Date().toISOString(), lang: state.lang, payment: pay, receipt: pay === 'wallet' ? receipt : '',
       name: $('fName').value.trim(), phone: cleanPhone($('fPhone').value), address: $('fAddress').value.trim(),
       items: state.cart.map(i => { const p = findProduct(i.id); return { id: p.id, name: p.name.en, opt: i.opt, option: p.options[i.opt].en, qty: i.qty, price: p.price }; }),
@@ -1846,7 +1847,7 @@ async function submitOrder(e) {
     lastOrder = { sig: '', ref: '' };
     state.cart = []; state.promo = false; renderCart(); save(); $('orderForm').reset(); receipt = '';
     $('coForm').hidden = true; $('coDone').hidden = false;
-    $('coDone').innerHTML = `<div class="done-mark">${icon('check')}</div><h2>${esc(t(pay === 'wallet' ? 'okWalletTitle' : 'okTitle'))}</h2><p>${esc(t(pay === 'wallet' ? 'okWallet' : 'okText'))}</p><span class="ref">${ref}</span>${demo ? `<p class="demo">${esc(t('demo'))}</p>` : ''}<div><button type="button" class="btn btn-peach" data-action="close">${esc(t('back'))}</button></div>`;
+    $('coDone').innerHTML = `<div class="done-mark">${icon('check')}</div><h2>${esc(t(pay === 'wallet' ? 'okWalletTitle' : 'okTitle'))}</h2><p>${esc(t(pay === 'wallet' ? 'okWallet' : 'okText'))}</p><span class="ref">${esc(number)}</span>${demo ? `<p class="demo">${esc(t('demo'))}</p>` : ''}<div><button type="button" class="btn btn-peach" data-action="close">${esc(t('back'))}</button></div>`;
     $('coDone').focus();
     loadCatalog();
   } catch (err) {
