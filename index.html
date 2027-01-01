@@ -1773,7 +1773,7 @@ function renderCart() {
       : state.cart.map(i => {
         const p = findProduct(i.id), key = lineKey(i), name = esc(L(p.name));
         return `<div class="line"><span class="thumb">${optionPicture(p, i.opt, 300)}</span><div>
-          <div class="line-top"><div><h3><a href="${productUrl(i.id)}">${name}</a></h3><small>${esc(p.brand)} · ${esc(L(p.options[i.opt]))}</small></div><button type="button" class="icon-btn" data-action="removeLine" data-key="${key}" aria-label="${esc(t('remove'))}: ${name}">${icon('trash')}</button></div>
+          <div class="line-top"><div><h3><a href="${productUrl(i.id)}">${name}</a></h3><small>${[p.brand, L(p.options[i.opt])].filter(Boolean).map(esc).join(' · ')}</small></div><button type="button" class="icon-btn" data-action="removeLine" data-key="${key}" aria-label="${esc(t('remove'))}: ${name}">${icon('trash')}</button></div>
           <div class="line-end"><div class="stepper" role="group" aria-label="${esc(t('qty'))}: ${name}"><button type="button" data-action="lessLine" data-key="${key}" aria-label="${esc(t('minus'))}">${icon('minus', 'i-sm')}</button><output>${i.qty}</output><button type="button" data-action="moreLine" data-key="${key}" aria-label="${esc(t('plus'))}"${inCart(i.id) >= maxQty(p) ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div><span class="price">${money(p.price * i.qty)}</span></div>
         </div></div>`;
       }).join('');
@@ -1873,6 +1873,8 @@ const CATALOG_KEY = 'mumzstore-catalog';
 let catalogText = '', catalogDone = false;
 function applyCatalog(c, redraw = true) {
   if (!c || !Array.isArray(c.products) || !c.settings) return;
+  /* The Sheet fills an empty brand with the shop's own name. Only the box is ours: for the rest, show no brand */
+  c = { ...c, products: c.products.map(p => p.brand === BUNDLE.brand && p.id !== BUNDLE.id ? { ...p, brand: '' } : p) };
   const text = JSON.stringify([c.products, c.settings]);
   if (text === catalogText) return;
   catalogText = text;
