@@ -352,12 +352,20 @@ html[lang="en"] .card-title { font-weight: 400; line-height: 1.55; min-height: 3
 .gal-item { flex: 0 0 100%; aspect-ratio: 1; max-height: 680px; scroll-snap-align: center; }
 .gal-frame { position: relative; }
 /* The product video, in the description: its cover and a play button */
-.pdp-video { max-width: 860px; background: var(--tile); }
-.video-play { position: relative; display: grid; place-items: center; width: 100%; }
-.video-play img, .pdp-video video { display: block; grid-area: 1 / 1; width: 100%; height: auto; max-height: 76vh; object-fit: contain; }
+/* The video waits as a small cover beside its title, and opens to full size when played */
+.article-part.video-part { position: relative; display: flex; align-items: center; gap: 18px; }
+.video-part .pdp-video { order: -1; flex: none; width: 112px; }
+.video-play { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r); background: var(--tile); }
+.video-play::after { content: ''; position: absolute; inset: 0; }   /* the whole row plays it */
+.video-play img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .video-play .play-mark { grid-area: 1 / 1; }
-.play-mark { position: relative; z-index: 1; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--wine); transition: background-color .2s; }
-.play-mark .i { width: 28px; height: 28px; fill: currentColor; }
+.video-part p { margin-top: 6px; color: var(--muted); font-size: var(--fs-sm); }
+.article-part.video-part.is-open { display: block; }
+.video-part.is-open p { display: none; }
+.video-part.is-open .pdp-video { width: auto; max-width: 860px; margin-top: 14px; background: var(--tile); }
+.pdp-video video { display: block; width: 100%; height: auto; max-height: 76vh; object-fit: contain; }
+.play-mark { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--wine); transition: background-color .2s; }
+.play-mark .i { width: 18px; height: 18px; fill: currentColor; }
 .video-play:hover .play-mark { background: var(--white); }
 .gal-nav { position: absolute; z-index: 1; top: 50%; margin-top: -23px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--wine); transition: background-color .2s; }
 .gal-nav:hover { background: var(--white); }
@@ -1201,7 +1209,7 @@ const TEXT = {
     demo: 'وضع تجريبي: لم يتم إرسال هذا الطلب. أضيفي رابط endpoint في إعدادات المتجر قبل الإطلاق.', demoNews: 'وضع تجريبي: لم يتم حفظ البريد الإلكتروني.',
     option: 'المقاس / الخيار', qty: 'الكمية', inStock: 'متوفر في المخزون', save: x => `وفّري ${x}`, noteShip: () => `توصيل خلال ${STORE.delivery.from} إلى ${STORE.delivery.to} أيام، مجاناً من ${money(STORE.shipping.freeFrom)}`,
     tAdded: 'تمت الإضافة إلى السلة', viewCart: 'عرض السلة', tMax: n => 'أقصى كمية متاحة: ' + arCount(n, 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة'), tWishOn: 'تم الحفظ في المفضلة', tWishOff: 'تمت الإزالة من المفضلة', tCopied: c => `تم نسخ الكود ${c}`, tNews: 'شكراً لاشتراكك في نشرة ممزستور', tRemoved: 'تم حذف المنتج', undo: 'تراجع',
-    home: 'الرئيسية', crumbs: 'مسار الصفحة', buyNow: 'اشتري الآن', share: 'مشاركة المنتج', tLink: 'تم نسخ رابط المنتج', fullDetails: 'عرض كل التفاصيل', photoN: n => `الصورة ${n}`, playVideo: 'شغّلي الفيديو', videoTitle: 'شاهدي المنتج', photoPrev: 'الصورة السابقة', photoNext: 'الصورة التالية', offerLead: 'لكِ خصم', offerOn: 'على طلبك', offerCode: 'كود الخصم', offerUse: 'استخدمي الخصم', offerShop: 'تسوقي الآن', tPromo: n => `تم تفعيل خصم ${n}% على طلبك`,
+    home: 'الرئيسية', crumbs: 'مسار الصفحة', buyNow: 'اشتري الآن', share: 'مشاركة المنتج', tLink: 'تم نسخ رابط المنتج', fullDetails: 'عرض كل التفاصيل', photoN: n => `الصورة ${n}`, playVideo: 'شغّلي الفيديو', videoTitle: 'شاهدي المنتج', videoHint: 'اضغطي لتشغيل الفيديو', photoPrev: 'الصورة السابقة', photoNext: 'الصورة التالية', offerLead: 'لكِ خصم', offerOn: 'على طلبك', offerCode: 'كود الخصم', offerUse: 'استخدمي الخصم', offerShop: 'تسوقي الآن', tPromo: n => `تم تفعيل خصم ${n}% على طلبك`,
     articleTitle: 'كل ما تحتاجين معرفته عن المنتج', readArticle: 'اقرئي عن المنتج', descTitle: 'وصف المنتج', featTitle: 'المميزات', specTitle: 'المواصفات', related: 'منتجات قد تعجبك', goneTitle: 'المنتج غير متوفر', goneText: 'ربما تم إيقافه أو تغيّر رابطه. تصفحي باقي المنتجات.',
     helpTitle: 'المساعدة',
     faq: () => [
@@ -1243,7 +1251,7 @@ const TEXT = {
     demo: 'Demo mode: this order was not sent. Add your endpoint URL in the store settings before launch.', demoNews: 'Demo mode: this email was not saved.',
     option: 'Size / option', qty: 'Quantity', inStock: 'In stock', save: x => `Save ${x}`, noteShip: () => `Delivery in ${STORE.delivery.from} to ${STORE.delivery.to} days, free from ${money(STORE.shipping.freeFrom)}`,
     tAdded: 'Added to cart', viewCart: 'View cart', tMax: n => `Maximum available: ${n}`, tWishOn: 'Saved to wishlist', tWishOff: 'Removed from wishlist', tCopied: c => `Code ${c} copied`, tNews: 'Thanks for subscribing to Mumzstore', tRemoved: 'Item removed', undo: 'Undo',
-    home: 'Home', crumbs: 'Breadcrumb', buyNow: 'Buy now', share: 'Share product', tLink: 'Product link copied', fullDetails: 'View full details', photoN: n => `Photo ${n}`, playVideo: 'Play video', videoTitle: 'See it in action', photoPrev: 'Previous photo', photoNext: 'Next photo', offerLead: 'Enjoy', offerOn: 'off your order', offerCode: 'Promo code', offerUse: 'Use the discount', offerShop: 'Shop now', tPromo: n => `${n}% off is now applied to your order`,
+    home: 'Home', crumbs: 'Breadcrumb', buyNow: 'Buy now', share: 'Share product', tLink: 'Product link copied', fullDetails: 'View full details', photoN: n => `Photo ${n}`, playVideo: 'Play video', videoTitle: 'See it in action', videoHint: 'Tap to play the video', photoPrev: 'Previous photo', photoNext: 'Next photo', offerLead: 'Enjoy', offerOn: 'off your order', offerCode: 'Promo code', offerUse: 'Use the discount', offerShop: 'Shop now', tPromo: n => `${n}% off is now applied to your order`,
     articleTitle: 'All about this product', readArticle: 'Read about it', descTitle: 'Description', featTitle: 'Features', specTitle: 'Specifications', related: 'You may also like', goneTitle: 'This product is not available', goneText: 'It may have been discontinued or its link may have changed. Browse our other products.',
     helpTitle: 'Help',
     faq: () => [
@@ -1293,7 +1301,7 @@ const galleryPhotos = p => [...new Set([...p.options.flatMap((o, i) => optionPho
    It shows in the product description, never among the photos */
 const videoOf = url => { const m = /^\/?images\/(\d+)\/(video[\w-]*)\.webp$/.exec(url || ''); return m ? `/videos/${m[1]}/${m[2]}.mp4` : ''; };
 const videosOf = p => [...new Set([...(p.photos || []).flat(), ...(p.images || [])])].filter(videoOf);
-const videoHTML = p => videosOf(p).map(x => `<section class="article-part"><h3>${esc(t('videoTitle'))}</h3><div class="pdp-video"><button type="button" class="video-play" data-action="playVideo" data-src="${esc(x)}" aria-label="${esc(`${t('playVideo')}: ${L(p.name)}`)}"><img src="${esc(photoUrl(x))}" alt="" loading="lazy"><span class="play-mark">${icon('play')}</span></button></div></section>`).join('');
+const videoHTML = p => videosOf(p).map(x => `<section class="article-part video-part"><div><h3>${esc(t('videoTitle'))}</h3><p>${esc(t('videoHint'))}</p></div><div class="pdp-video"><button type="button" class="video-play" data-action="playVideo" data-src="${esc(x)}" aria-label="${esc(`${t('playVideo')}: ${L(p.name)}`)}"><img src="${esc(photoUrl(x))}" alt="" loading="lazy"><span class="play-mark">${icon('play')}</span></button></div></section>`).join('');
 const asPhoto = (p, image) => ({ image, art: p.art, scene: image === p.image && isScene(p) });
 /* A colour marked "خلص" in the Sheet's photos tab. On the "all options" row it means the whole product */
 const SOLD_MARK = 'images/sold-out.webp';
@@ -2135,8 +2143,9 @@ const ACTIONS = {
     const v = document.createElement('video'), cover = el.dataset.src;
     Object.assign(v, { controls: true, playsInline: true, preload: 'auto', poster: photoUrl(cover), src: videoOf(cover) });
     v.setAttribute('playsinline', ''); v.setAttribute('aria-label', el.getAttribute('aria-label'));
-    v.addEventListener('error', () => v.replaceWith(el), { once: true });
-    el.replaceWith(v); v.focus({ preventScroll: true }); v.play()?.catch(() => {});
+    const part = el.closest('.video-part');
+    v.addEventListener('error', () => { v.replaceWith(el); part.classList.remove('is-open'); }, { once: true });
+    el.replaceWith(v); part.classList.add('is-open'); v.focus({ preventScroll: true }); v.play()?.catch(() => {});
   },
   photo(el) { galGo([...el.parentElement.children].indexOf(el)); },
   galStep(el) { galGo(galIndex() + +el.dataset.id); },
