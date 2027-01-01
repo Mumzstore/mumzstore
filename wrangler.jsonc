@@ -1,6 +1,11 @@
 {
 	"name": "mumzstore",
 	"compatibility_date": "2026-12-31",
+	"workers_dev": true,
+	"routes": [
+		{ "pattern": "mumzstore.com", "custom_domain": true },
+		{ "pattern": "www.mumzstore.com", "custom_domain": true }
+	],
 	"assets": {
 		"directory": "."
 	}
