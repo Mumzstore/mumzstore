@@ -5,6 +5,60 @@ const SHEET = 'https://script.google.com/macros/s/AKfycbyQgInDtnLt7MLJR9EC58_cZ9
 /* Demo items, hidden from the shop. Same list as HIDDEN in index.html */
 const HIDDEN = [1, 2, 3, 4, 5, 6, 7, 8, 99];
 const HOST = 'mumzstore.com';
+/* Products whose details are confirmed, by number. Only these are offered to Google: the others
+   work for shoppers, but their pages say noindex and stay out of the sitemap. */
+const CONFIRMED = [];
+
+const SITE = `https://${HOST}`;
+const TEXT = {
+  ar: { name: 'ممزستور', title: 'ممزستور | متجر الأمهات والأطفال', about: 'مستلزمات مختارة للأم والطفل مع توصيل لباب البيت في مصر.', heading: 'لأول أيامه، ولكل ما بعدها', stock: 'متوفر', sold: 'نفدت الكمية', gone: 'هذا المنتج غير متاح', money: n => `${n.toLocaleString('en-US')} ج.م` },
+  en: { name: 'Mumzstore', title: 'Mumzstore | Mom & Baby Store', about: 'Considered essentials for mother and baby, delivered across Egypt.', heading: 'For the first days, and all that follow', stock: 'In stock', sold: 'Sold out', gone: 'This product is not available', money: n => `EGP ${n.toLocaleString('en-US')}` }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const address = (lang, id) => SITE + (lang === 'en' ? '/en' : '') + (id === null ? '/' : `/p/${id}`);
+const short = s => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > 160 ? s.slice(0, 157).replace(/\s\S*$/, '') + '…' : s; };
+const visible = data => ({ ...data, products: data.products.filter(p => !HIDDEN.includes(p.id)) });
+
+/* Builds one page: its title, description, language links, and the main words Google reads before the shop starts */
+async function page(request, env, lang, id) {
+  const file = await env.ASSETS.fetch(new Request(new URL('/', request.url)));
+  let html = await file.text(), data = null;
+  try { const saved = await env.CATALOG.get('catalog'); data = saved && visible(JSON.parse(saved)); } catch (e) { console.error(e); }
+  const t = TEXT[lang], p = id === null || !data ? null : data.products.find(x => x.id === id);
+  const missing = id !== null && !!data && !p;
+  const name = p ? p.name[lang] : missing ? t.gone : t.heading, title = p ? `${name} | ${t.name}` : missing ? `${t.gone} | ${t.name}` : t.title;
+  const about = short(p?.desc?.[lang]) || t.about, url = address(lang, id);
+  const noindex = id !== null && !CONFIRMED.includes(id);
+  const info = `<title>${esc(title)}</title>
+<meta name="description" content="${esc(about)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(about)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+${missing ? '' : `<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="ar" href="${address('ar', id)}">
+<link rel="alternate" hreflang="en" href="${address('en', id)}">
+<link rel="alternate" hreflang="x-default" href="${address('ar', id)}">`}
+${noindex ? '<meta name="robots" content="noindex">' : ''}
+${data ? `<script>window.pageCatalog = ${JSON.stringify(data).replace(/</g, '\\u003c')};</script>` : ''}`;
+  const put = (from, to) => { if (!html.includes(from)) console.error('Missing in index.html: ' + from); html = html.replace(from, () => to); };
+  html = html.replace(/<title>[\s\S]*?<!-- \/PAGE INFO -->/, () => info + '\n<!-- /PAGE INFO -->');
+  if (lang === 'en') put('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
+  const price = x => `<p class="price">${esc(t.money(x.price))}</p>`;
+  if (p) {
+    put('<div id="pdp" hidden></div>', `<div id="pdp"><div class="wrap section"><h1>${esc(name)}</h1>${price(p)}<p>${p.stockLeft === 0 ? t.sold : t.stock}</p><p>${esc(p.desc?.[lang])}</p></div></div>`);
+    put('<div id="home">', '<div id="home" hidden>');
+  } else if (id === null) {
+    put('<div class="wrap" id="hero"></div>', `<div class="wrap" id="hero"><div><h1>${esc(name)}</h1><p>${esc(t.about)}</p></div></div>`);
+    if (data) put('<div class="grid" id="grid"></div>', `<div class="grid" id="grid">${data.products.map(x => `<article><h3><a href="${address(lang, x.id)}">${esc(x.name[lang])}</a></h3>${price(x)}</article>`).join('')}</div>`);
+  }
+  return new Response(html, { status: missing ? 404 : 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' } });
+}
+
+function sitemap() {
+  const both = id => ['ar', 'en'].map(lang => `  <url><loc>${address(lang, id)}</loc>${[['ar', 'ar'], ['en', 'en'], ['x-default', 'ar']].map(([code, l]) => `<xhtml:link rel="alternate" hreflang="${code}" href="${address(l, id)}"/>`).join('')}</url>`).join('\n');
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[null, ...CONFIRMED].map(both).join('\n')}\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
+}
 
 async function refresh(env) {
   const res = await fetch(SHEET, { signal: AbortSignal.timeout(25000) });
@@ -21,10 +75,16 @@ export default {
     if (url.hostname === 'www.' + HOST || (url.hostname === HOST && url.protocol === 'http:')) {
       return Response.redirect(`https://${HOST}${url.pathname}${url.search}`, 301);
     }
+    const at = /^(\/en(?=\/|$))?(?:\/p\/(\d{1,9}))?(\/?)$/.exec(url.pathname);
+    if (at && (request.method === 'GET' || request.method === 'HEAD')) {
+      const right = (at[1] || '') + (at[2] ? `/p/${+at[2]}` : '/');
+      if (url.pathname !== right) return Response.redirect(url.origin + right + url.search, 301);
+      return page(request, env, at[1] ? 'en' : 'ar', at[2] ? +at[2] : null);
+    }
+    if (url.pathname === '/sitemap.xml') return sitemap();
     if (url.pathname !== '/catalog') return env.ASSETS.fetch(request);
     try {
-      const data = JSON.parse(await env.CATALOG.get('catalog') || await refresh(env));
-      data.products = data.products.filter(p => !HIDDEN.includes(p.id));
+      const data = visible(JSON.parse(await env.CATALOG.get('catalog') || await refresh(env)));
       return new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     } catch (e) { return new Response('null', { status: 503, headers: { 'content-type': 'application/json' } }); }
   },
