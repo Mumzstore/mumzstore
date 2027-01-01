@@ -13,6 +13,6 @@
 	"assets": {
 		"directory": ".",
 		"binding": "ASSETS",
-		"run_worker_first": ["/catalog"]
+		"run_worker_first": ["/*", "!/images/*"]
 	}
 }

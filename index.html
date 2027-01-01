@@ -11,6 +11,8 @@
 <meta property="og:title" content="Mumzstore | ممزستور">
 <meta property="og:description" content="مستلزمات الأمهات والأطفال مع توصيل سريع في مصر">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://mumzstore.com/">
+<link rel="canonical" href="https://mumzstore.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 7.0A10.0 10.0 0 0 1 68.7 11.3A10.0 10.0 0 0 1 83.6 23.2A10.0 10.0 0 0 1 91.9 40.4A10.0 10.0 0 0 1 91.9 59.6A10.0 10.0 0 0 1 83.6 76.8A10.0 10.0 0 0 1 68.7 88.7A10.0 10.0 0 0 1 50.0 93.0A10.0 10.0 0 0 1 31.3 88.7A10.0 10.0 0 0 1 16.4 76.8A10.0 10.0 0 0 1 8.1 59.6A10.0 10.0 0 0 1 8.1 40.4A10.0 10.0 0 0 1 16.4 23.2A10.0 10.0 0 0 1 31.3 11.3A10.0 10.0 0 0 1 50.0 7.0z' fill='%234A1322'/%3E%3Cpath d='M29 67V46a11.5 11.5 0 0 1 23 0v21M52 67V56a9.5 9.5 0 0 1 19 0v11' fill='none' stroke='%23EFDCD8' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 
 <script>
@@ -1189,6 +1191,13 @@ const BUNDLE = { id: 99, brand: 'Mumzstore', art: 'box', price: 1499, image: 'ht
   name: { ar: 'بوكس أساسيات الأم الجديدة', en: 'New Mom Essentials Box' }, options: [{ ar: '4 قطع', en: '4-piece box' }],
   desc: { ar: 'كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد.', en: 'Hospital bag and first-month essentials in one box.' } };
 
+/* HIDDEN PRODUCTS: the demo items. They stay in the Sheet but are never shown or sold.
+   To show one again, remove its number here and in worker.js. */
+const HIDDEN = [1, 2, 3, 4, 5, 6, 7, 8, 99];
+const shown = p => !HIDDEN.includes(p.id);
+PRODUCTS.splice(0, PRODUCTS.length, ...PRODUCTS.filter(shown));
+BUNDLE.off = !shown(BUNDLE);
+
 /* ==========================================================================
    B. INTERFACE TEXT   (functions are used where a number or price is inserted)
    ========================================================================== */
@@ -1324,7 +1333,7 @@ function save() {
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem('mumzstore') || '{}');
-    state.cart = (d.cart || []).filter(i => findProduct(i.id)?.options[i.opt] && i.qty > 0);
+    state.cart = (d.cart || []).filter(i => shown(i) && findProduct(i.id)?.options[i.opt] && i.qty > 0);
     state.wish = new Set((d.wish || []).filter(id => PRODUCTS.some(p => p.id === id)));
     state.zone = STORE.zones.some(z => z.ar === d.zone) ? d.zone : '';
     state.city = state.zone && typeof d.city === 'string' ? d.city : '';
@@ -1447,6 +1456,7 @@ function renderCats() {
   const list = liveCats().map(c => { const all = PRODUCTS.filter(p => p.category === c.id); return { c, p: all.find(p => p.image) || all[0] }; });
   $('catPane').innerHTML = list.map(x => `<span class="tile" data-cat="${x.c.id}">${picture(x.p, 1000)}</span>`).join('');
   $('cats').innerHTML = list.map(x => `<li><button type="button" class="cat" data-action="category" data-id="${x.c.id}"><span class="thumb">${picture(x.p, 300)}</span><b>${esc(L(x.c.name))}</b>${icon('chev', 'i-sm flip')}</button></li>`).join('');
+  $('categories').hidden = list.length < 2;   /* one category alone would only repeat the product list */
   if (list.length) showCat(list[0].c.id);
 }
 function showCat(id) {
@@ -1873,6 +1883,7 @@ const CATALOG_KEY = 'mumzstore-catalog';
 let catalogText = '', catalogDone = false;
 function applyCatalog(c, redraw = true) {
   if (!c || !Array.isArray(c.products) || !c.settings) return;
+  c = { ...c, products: c.products.filter(shown) };
   const text = JSON.stringify([c.products, c.settings]);
   if (text === catalogText) return;
   catalogText = text;
