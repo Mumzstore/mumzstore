@@ -57,6 +57,19 @@ function sitemap() {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[null, ...CONFIRMED].map(both).join('\n')}\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
 }
 
+/* Videos in pieces: iPhones only play a video when the site can send the part they ask for */
+async function video(request, env) {
+  const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method }));
+  const ask = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || ''), headers = new Headers(file.headers);
+  headers.set('accept-ranges', 'bytes');
+  if (file.status !== 200 || request.method !== 'GET' || !ask || (!ask[1] && !ask[2])) return new Response(file.body, { status: file.status, headers });
+  const data = await file.arrayBuffer(), size = data.byteLength;
+  const from = ask[1] ? +ask[1] : Math.max(0, size - +ask[2]), to = ask[1] && ask[2] ? Math.min(+ask[2], size - 1) : size - 1;
+  if (from > to || from >= size) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+  headers.set('content-range', `bytes ${from}-${to}/${size}`); headers.set('content-length', String(to - from + 1));
+  return new Response(data.slice(from, to + 1), { status: 206, headers });
+}
+
 async function refresh(env) {
   const res = await fetch(SHEET, { signal: AbortSignal.timeout(25000) });
   const text = await res.text(), data = JSON.parse(text);
@@ -81,6 +94,7 @@ export default {
       return page(request, env, at[1] ? 'en' : 'ar', at[2] ? +at[2] : null);
     }
     if (url.pathname === '/sitemap.xml') return sitemap();
+    if (url.pathname.startsWith('/videos/')) return video(request, env);
     if (url.pathname !== '/catalog') return env.ASSETS.fetch(request);
     /* A page saw newer data in the Sheet: read the Sheet again now instead of waiting for the next 5 minutes */
     if (url.searchParams.has('new')) {
