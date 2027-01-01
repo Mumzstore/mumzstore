@@ -23,7 +23,7 @@ const SHARE = {
   109: '6-hd', 110: '1-hd', 111: '1-hd', 112: '1-hd', 113: '1-sim', 114: '1-hd'
 };
 function shareImage(p, lang) {
-  if (!p) return { url: `${SITE}/images/share/home${lang === 'en' ? '-en' : ''}.jpg`, ready: true };
+  if (!p) return { url: `${SITE}/images/share/home${lang === 'en' ? '-en' : ''}-v2.jpg`, ready: true };
   const main = String(p.image || ''), made = SHARE[p.id];
   if (made && (main.includes(`/${made}/`) || main.endsWith(`/${p.id}/${made}.webp`))) return { url: `${SITE}/images/share/${p.id}.jpg`, ready: true };
   return main ? { url: /^https?:/.test(main) ? main : `${SITE}/${main.replace(/^\//, '')}`, ready: false } : shareImage(null, lang);
