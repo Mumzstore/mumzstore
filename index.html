@@ -10,6 +10,7 @@
 <meta property="og:description" content="مستلزمات مختارة للأم والطفل مع توصيل لباب البيت في مصر.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mumzstore.com/">
+<meta property="og:image" content="https://mumzstore.com/images/share/home.jpg">
 <link rel="canonical" href="https://mumzstore.com/">
 <!-- /PAGE INFO -->
 <!-- Google Search Console ownership: keep this line -->
@@ -449,7 +450,7 @@ html[lang="en"] .card-title { font-weight: 400; line-height: 1.55; min-height: 3
 .news input::placeholder { color: #6B5057; opacity: 1; }
 .news .btn { background: none; border: 0; color: var(--wine); padding-inline: 14px 0; }
 .news .btn:hover { background: none; color: var(--wine); text-decoration: underline; text-underline-offset: 6px; }
-.footer { position: relative; background: var(--wine); color: var(--petal); padding-block: 72px 28px; font-size: var(--fs-sm); }
+.footer { position: relative; background: var(--wine); color: var(--petal); padding-block: 72px 88px; font-size: var(--fs-sm); }
 .footer::before { content: ''; position: absolute; inset-inline: 0; bottom: calc(100% - .5px); height: var(--scallop); background: radial-gradient(circle at 50% 100%, var(--wine) calc(var(--scallop) - .5px), transparent var(--scallop)) 50% 0 / calc(var(--scallop) * 2) 100% repeat-x; }
 .footer :focus-visible { outline-color: var(--brass); }
 .footer-cols { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 40px 56px; }
@@ -633,6 +634,12 @@ dialog[open]::backdrop { opacity: 1; }
 .faq details[open] summary .i { transform: rotate(180deg); }
 .faq p { padding-bottom: 20px; font-size: var(--fs-sm); }
 
+/* WhatsApp button: stays in the corner, and moves up when the phone buy bar shows */
+.wa { position: fixed; z-index: 44; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline-end: 20px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--wine); color: var(--white); border: 1px solid var(--brass); box-shadow: var(--shadow); transition: transform .25s var(--ease), background-color .2s; }
+.wa[hidden] { display: none; }
+.wa:hover { background: var(--wine-deep); }
+.wa svg { width: 27px; height: 27px; }
+
 /* Toasts */
 .toasts { position: fixed; z-index: 90; bottom: max(22px, env(safe-area-inset-bottom)); inset-inline: 16px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 460px; min-height: 52px; padding: 8px 20px; background: var(--wine-deep); color: var(--white); box-shadow: var(--shadow); font-size: var(--fs-sm); line-height: 1.5; animation: rise .25s var(--ease); transition: opacity .25s; pointer-events: auto; }
@@ -760,6 +767,8 @@ dialog[open]::backdrop { opacity: 1; }
   .buybar .price { font-size: 1.125rem; color: var(--wine); }
   .buybar .btn { flex: 1; max-width: 240px; min-height: 48px; }
   body:has(.buybar.is-on) > .toasts { bottom: 88px; }
+  .wa { width: 50px; height: 50px; inset-inline-end: 14px; }
+  body:has(.buybar.is-on) > .wa { transform: translateY(-64px); }
   body:has(.buybar) .footer { padding-bottom: 100px; }
   .news .wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 40px calc(40px + var(--scallop)); }
   .footer { padding-top: 36px; }
@@ -824,6 +833,7 @@ dialog[open]::backdrop { opacity: 1; }
     <symbol id="logo" viewBox="0 0 100 100"><path d="M50.0 7.0A10.0 10.0 0 0 1 68.7 11.3A10.0 10.0 0 0 1 83.6 23.2A10.0 10.0 0 0 1 91.9 40.4A10.0 10.0 0 0 1 91.9 59.6A10.0 10.0 0 0 1 83.6 76.8A10.0 10.0 0 0 1 68.7 88.7A10.0 10.0 0 0 1 50.0 93.0A10.0 10.0 0 0 1 31.3 88.7A10.0 10.0 0 0 1 16.4 76.8A10.0 10.0 0 0 1 8.1 59.6A10.0 10.0 0 0 1 8.1 40.4A10.0 10.0 0 0 1 16.4 23.2A10.0 10.0 0 0 1 31.3 11.3A10.0 10.0 0 0 1 50.0 7.0z" fill="currentColor"/><path d="M29 67V46a11.5 11.5 0 0 1 23 0v21M52 67V56a9.5 9.5 0 0 1 19 0v11" fill="none" stroke="var(--logo-in, #EFDCD8)" stroke-width="4.5" stroke-linecap="round"/></symbol>
 
     <!-- Line drawings: shown only when a product has no photo, or its photo fails to load -->
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
     <symbol id="art-stroller" viewBox="0 0 160 160"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M50 74 36 42H22M72 104l38 22M98 104l-44 22"/><path d="M62 74c0-12 8-18 18-18h18v18z" fill="var(--tile)"/><path d="M88 74V30c25 0 44 19 44 44z" fill="var(--tile)"/><path d="M88 74l20-39M88 74l38-18"/>
       <path d="M46 74h86c0 18-13 30-30 30H72c-15 0-26-12-26-30z" fill="var(--tile)"/><path d="M47 84h83"/>
@@ -975,6 +985,7 @@ dialog[open]::backdrop { opacity: 1; }
     <div><h3 data-t="fCare"></h3><ul>
       <li><button type="button" data-action="openHelp" data-topic="shipping" data-t="fShip"></button></li>
       <li><button type="button" data-action="openHelp" data-topic="faq" data-t="fFaq"></button></li>
+      <li data-wa-ui hidden><a data-wa target="_blank" rel="noopener" data-t="waFoot"></a></li>
       <li><a id="mail" dir="ltr"></a></li></ul></div>
     <div><h3 data-t="fPopular"></h3><ul id="footCats"></ul></div>
   </div>
@@ -1044,6 +1055,7 @@ dialog[open]::backdrop { opacity: 1; }
 
 <dialog class="modal" id="offer" aria-labelledby="offerTitle"><div class="modal-scroll" id="offerBody"></div></dialog>
 
+<a class="wa" data-wa data-wa-ui hidden target="_blank" rel="noopener" data-t-aria="waAsk"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 <script>
@@ -1054,6 +1066,7 @@ dialog[open]::backdrop { opacity: 1; }
    ========================================================================== */
 const STORE = {
   email: 'Mumzstore@gmail.com',
+  whatsapp: '01155516649',        /* customers' questions; empty = no WhatsApp button */
   promo: { code: 'MAMA10', percent: 10 },   /* the code shown in the top bar and the offer window */
   codes: false,                   /* true when the Sheet has other working codes (they are checked there, never listed here) */
   shipping: { fee: 70, freeFrom: 1499 },
@@ -1178,7 +1191,7 @@ BUNDLE.off = true;
 const arCount = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
 const TEXT = {
   ar: {
-    pageTitle: 'ممزستور | متجر الأمهات والأطفال', skip: 'انتقلي إلى المحتوى', 
+    pageTitle: 'ممزستور | متجر الأمهات والأطفال', skip: 'انتقلي إلى المحتوى', waFoot: 'واتساب', waAsk: 'اسألينا على واتساب', waHello: 'السلام عليكم، عندي سؤال', waAbout: 'السلام عليكم، عندي سؤال عن:', 
     topShip: () => `شحن مجاني للطلبات من ${money(STORE.shipping.freeFrom)}`, topCode: () => `خصم ${STORE.promo.percent}% بكود`, help: 'المساعدة',
     search: 'بحث', searchPh: 'ابحثي عن منتج أو ماركة أو قسم', clearSearch: 'مسح البحث', seeAll: q => `عرض كل نتائج "${q}"`, inCat: 'قسم', noSuggest: q => `لا توجد نتائج لـ "${q}"`,
     wishlist: 'المفضلة', cart: 'السلة', menu: 'القائمة', departments: 'الأقسام', close: 'إغلاق',
@@ -1217,10 +1230,10 @@ const TEXT = {
       ['shipping', 'الشحن والتوصيل', `نوصل الطلبات خلال ${STORE.delivery.from} إلى ${STORE.delivery.to} أيام. رسوم الشحن ${feeText()}، والشحن مجاني للطلبات من ${money(STORE.shipping.freeFrom)}. الاستبدال متاح خلال ${arCount(STORE.exchangeDays, 'يوم واحد', 'يومين', 'أيام', 'يوماً')}.`],
       ['faq', 'كيف أدفع؟', STORE.wallet ? 'نقداً عند استلام الطلب، أو بالتحويل على محفظة إلكترونية مع إرفاق صورة التحويل.' : 'الدفع نقداً عند استلام الطلب.'],
       ['promo', 'كيف أستخدم كود الخصم؟', `أضيفي منتجاتك إلى السلة، ثم اكتبي الكود ${STORE.promo.code} واضغطي "تطبيق".`],
-      ['contact', 'كيف أتواصل معكم؟', `راسلينا على ${STORE.email}`]]
+      ['contact', 'كيف أتواصل معكم؟', `راسلينا على واتساب ${STORE.whatsapp} أو على ${STORE.email}`]]
   },
   en: {
-    pageTitle: 'Mumzstore | Mom & Baby Store', skip: 'Skip to content', 
+    pageTitle: 'Mumzstore | Mom & Baby Store', skip: 'Skip to content', waFoot: 'WhatsApp', waAsk: 'Ask us on WhatsApp', waHello: 'Hello, I have a question', waAbout: 'Hello, I have a question about:', 
     topShip: () => `Free shipping from ${money(STORE.shipping.freeFrom)}`, topCode: () => `${STORE.promo.percent}% off with code`, help: 'Help',
     search: 'Search', searchPh: 'Search products, brands or categories', clearSearch: 'Clear search', seeAll: q => `See all results for "${q}"`, inCat: 'Category', noSuggest: q => `No results for "${q}"`,
     wishlist: 'Wishlist', cart: 'Cart', menu: 'Menu', departments: 'Categories', close: 'Close',
@@ -1259,7 +1272,7 @@ const TEXT = {
       ['shipping', 'Shipping and delivery', `Orders arrive within ${STORE.delivery.from} to ${STORE.delivery.to} days. Shipping is ${feeText()}, and free on orders from ${money(STORE.shipping.freeFrom)}. Exchanges are available within ${STORE.exchangeDays} ${STORE.exchangeDays === 1 ? 'day' : 'days'}.`],
       ['faq', 'How do I pay?', STORE.wallet ? 'In cash when your order arrives, or by mobile wallet transfer with a screenshot attached.' : 'In cash, when your order arrives.'],
       ['promo', 'How do I use a promo code?', `Add products to your cart, enter ${STORE.promo.code}, then select "Apply".`],
-      ['contact', 'How do I contact you?', `Email us at ${STORE.email}`]]
+      ['contact', 'How do I contact you?', `Message us on WhatsApp at ${STORE.whatsapp} or email ${STORE.email}`]]
   }
 };
 
@@ -1716,6 +1729,10 @@ function renderPdp() {
 }
 /* Links that depend on the page being shown */
 function refreshLinks() {
+  /* WhatsApp opens with the product already written in the message */
+  const asked = pdpId === null ? null : findProduct(pdpId), hello = asked ? `${t('waAbout')} ${L(asked.name)}\nhttps://mumzstore.com${pageUrl(pdpId)}` : t('waHello');
+  document.querySelectorAll('[data-wa]').forEach(a => { a.href = `https://wa.me/2${STORE.whatsapp}?text=${encodeURIComponent(hello)}`; });
+  document.querySelectorAll('[data-wa-ui]').forEach(el => { el.hidden = !STORE.whatsapp; });
   document.querySelectorAll('[data-lang-link]').forEach(a => { a.href = pageUrl(pdpId, otherLang()); a.hreflang = otherLang(); });
   document.querySelectorAll('[data-home-link]').forEach(a => { a.href = pageUrl(null); });
   const main = document.querySelector('link[rel="canonical"]');

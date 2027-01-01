@@ -16,6 +16,19 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const address = (lang, id) => SITE + (lang === 'en' ? '/en' : '') + (id === null ? '/' : `/p/${id}`);
 const short = s => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > 160 ? s.slice(0, 157).replace(/\s\S*$/, '') + '…' : s; };
 
+/* The photo WhatsApp and Facebook show with a link: 1200x630 JPGs in images/share, each made from the main photo named here.
+   When a main photo is changed in the Sheet, or a product is new, its main photo is used as it is until a JPG is added. */
+const SHARE = {
+  100: 'yFrL5FdV', 101: '1-hd', 102: '1', 103: '2-hd', 104: '1-hd', 105: '1-hd', 106: '1', 107: '4-hd', 108: '7-hd',
+  109: '6-hd', 110: '1-hd', 111: '1-hd', 112: '1-hd', 113: '1-sim', 114: '1-hd'
+};
+function shareImage(p, lang) {
+  if (!p) return { url: `${SITE}/images/share/home${lang === 'en' ? '-en' : ''}.jpg`, ready: true };
+  const main = String(p.image || ''), made = SHARE[p.id];
+  if (made && (main.includes(`/${made}/`) || main.endsWith(`/${p.id}/${made}.webp`))) return { url: `${SITE}/images/share/${p.id}.jpg`, ready: true };
+  return main ? { url: /^https?:/.test(main) ? main : `${SITE}/${main.replace(/^\//, '')}`, ready: false } : shareImage(null, lang);
+}
+
 /* Sold out: no stock left, or "خلص" chosen in the Sheet's photos tab for the whole product or for every colour */
 const SOLD_MARK = 'images/sold-out.webp';
 const soldOut = p => p.stockLeft === 0 || !!p.images?.includes(SOLD_MARK) || (!!p.photos?.length && p.photos.every(l => l.includes(SOLD_MARK)));
@@ -30,12 +43,18 @@ async function page(request, env, lang, id) {
   const name = p ? p.name[lang] : missing ? t.gone : t.heading, title = p ? `${name} | ${t.name}` : missing ? `${t.gone} | ${t.name}` : t.title;
   const about = short(p?.desc?.[lang]) || t.about, url = address(lang, id);
   const noindex = id !== null && !CONFIRMED.includes(id);
+  const photo = shareImage(p, lang);
   const info = `<title>${esc(title)}</title>
 <meta name="description" content="${esc(about)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
+<meta property="og:site_name" content="${t.name}">
+<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ar_EG'}">
+<meta property="og:image" content="${esc(photo.url)}">
+${photo.ready ? '<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : ''}<meta property="og:image:alt" content="${esc(name)}">
+<meta name="twitter:card" content="summary_large_image">
 ${missing ? '' : `<link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="ar" href="${address('ar', id)}">
 <link rel="alternate" hreflang="en" href="${address('en', id)}">
