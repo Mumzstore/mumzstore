@@ -104,6 +104,11 @@ b, strong { font-weight: 500; }
 ul { list-style: none; padding: 0; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* Browsers cut a text field's letters at the font's own height, which removes the dots under ي.
+   This font is used for the space only, to make that height larger. */
+@font-face { font-family: 'Field Room'; src: local('Arial'), local('Roboto'), local('Roboto-Regular'), local('Helvetica'), local('Liberation Sans'); unicode-range: U+20; ascent-override: 116%; descent-override: 72%; line-gap-override: 0%; }
+input { font-family: 'Field Room', var(--body); }
+input::placeholder { overflow: visible; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
 svg { display: block; flex-shrink: 0; }
 [hidden] { display: none !important; }
@@ -633,7 +638,7 @@ dialog[open]::backdrop { opacity: 1; }
 .faq p { padding-bottom: 20px; font-size: var(--fs-sm); }
 
 /* WhatsApp button: stays in the corner, and moves up when the phone buy bar shows */
-.wa { position: fixed; z-index: 44; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline-end: 20px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--wine); color: var(--white); border: 1px solid var(--brass); box-shadow: var(--shadow); transition: transform .25s var(--ease), background-color .2s; }
+.wa { position: fixed; z-index: 44; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline-end: 20px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--wine); color: var(--white); border: 1px solid var(--brass); box-shadow: var(--shadow); transition: transform .25s var(--ease), background-color .2s, opacity .2s, visibility .2s; }
 .wa[hidden] { display: none; }
 .wa:hover { background: var(--wine-deep); }
 .wa svg { width: 27px; height: 27px; }
@@ -766,6 +771,7 @@ dialog[open]::backdrop { opacity: 1; }
   body:has(.buybar.is-on) > .toasts { bottom: 88px; }
   .wa { width: 50px; height: 50px; inset-inline-end: 14px; }
   body:has(.buybar.is-on) > .wa { transform: translateY(-64px); }
+  .wa.at-top { visibility: hidden; opacity: 0; }   /* would cover the slogan and the main button on the first screen */
   body:has(.buybar) .footer { padding-bottom: 100px; }
   .news .wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 40px calc(40px + var(--scallop)); }
   .footer { padding-top: 36px; }
@@ -1722,8 +1728,12 @@ function renderPdp() {
   barWatch = new IntersectionObserver(([e]) => box.querySelector('.buybar')?.classList.toggle('is-on', !e.isIntersecting), { rootMargin: '-125px 0px 100000px 0px' });
   barWatch.observe(box.querySelector('.pdp-buy'));
 }
+/* On phones, the WhatsApp button joins the home page once the visitor starts scrolling */
+const placeWa = () => document.querySelector('.wa').classList.toggle('at-top', pdpId === null && scrollY < 160);
+addEventListener('scroll', placeWa, { passive: true });
 /* Links that depend on the page being shown */
 function refreshLinks() {
+  placeWa();
   /* WhatsApp opens with the product already written in the message, in English on both versions of the site */
   const asked = pdpId === null ? null : findProduct(pdpId), hello = asked ? `Hello, I have a question about: ${asked.name.en || asked.name.ar}\nhttps://mumzstore.com${pageUrl(pdpId)}` : 'Hello, I have a question';
   document.querySelectorAll('[data-wa]').forEach(a => { a.href = `https://wa.me/2${STORE.whatsapp}?text=${encodeURIComponent(hello)}`; });
