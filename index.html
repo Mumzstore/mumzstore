@@ -789,7 +789,8 @@ dialog[open]::backdrop { opacity: 1; }
   .buybar:not(.is-on) { transform: translateY(100%); visibility: hidden; }
   .buybar .price { font-size: 1.125rem; color: var(--wine); }
   .buybar .btn { flex: 1; max-width: 240px; min-height: 48px; }
-  body:has(.buybar.is-on) > .toasts { bottom: 88px; }
+  .toasts { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px); }   /* above the WhatsApp button */
+  body:has(.buybar.is-on) > .toasts { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 126px); }
   .wa { width: 50px; height: 50px; inset-inline-end: 14px; }
   body:has(.buybar.is-on) > .wa { transform: translateY(-64px); }
   .wa.at-top { visibility: hidden; opacity: 0; }   /* would cover the slogan and the main button on the first screen */
@@ -1173,16 +1174,6 @@ const CATEGORIES = [
   { id: 'bath', name: { ar: 'الاستحمام والأمان', en: 'Bath & Safety' }, art: 'duck', bg: 'cream' }
 ];
 
-/* A brand is shown only while it has products. The same goes for categories. */
-const BRANDS = [
-  { name: 'Chicco' },
-  { name: 'Philips Avent' },
-  { name: 'Mustela' },
-  { name: 'Cybex' },
-  { name: 'Fisher-Price' },
-  { name: 'Pampers' }
-];
-
 /* PRODUCTS   (fallback only once the Google Sheet is connected)
    rating    shown only when both rating and reviews are filled in (use real reviews only)
    image     optional photo URL. Without it the illustration in "art" is shown.
@@ -1198,7 +1189,7 @@ const PRODUCTS = [
   { id: 100, brand: 'Chicco', category: 'diapers', art: 'skincare', image: 'https://i.ibb.co/yFrL5FdV/Gemini-Generated-Image-236b2c044051c14d-1.jpg',
     name: { ar: 'مجموعة العناية الأولى للطفل (14 قطعة مع شنطة)', en: 'My First Care Kit (14 Pieces with Bag)' },
     desc: { ar: 'أدوات العناية اليومية بطفلك في شنطة واحدة منظمة.', en: 'Everyday baby care tools in one organized bag.' },
-    price: 550, oldPrice: 750, stockLeft: 50, flash: true, tags: ['best'],
+    price: 550, oldPrice: 750, stockLeft: 50, flash: true, tags: [],
     options: [{ ar: 'أزرق', en: 'Blue' }, { ar: 'وردي', en: 'Pink' }] }
 ];
 
@@ -1316,6 +1307,10 @@ const offPct = p => p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice)
 const findProduct = id => id === BUNDLE.id ? BUNDLE : PRODUCTS.find(p => p.id === id);
 const isScene = p => !!p.image && STORE.scenePhotos.includes(p.id);
 const liveCats = () => CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c.id));
+/* "New arrivals": the products ticked as new in the Sheet. If none is ticked, the latest 8 added */
+const newest = () => { const list = [...PRODUCTS].sort((a, b) => b.id - a.id), ticked = list.filter(p => p.tags.includes('new')); return ticked.length ? ticked : list.slice(0, 8); };
+/* Real brands of the products on show. Products without one carry the shop's own name */
+const liveBrands = () => [...new Set(PRODUCTS.map(p => p.brand))].filter(b => b && b !== BUNDLE.brand);
 const hasReviews = () => PRODUCTS.some(p => p.rating && p.reviews);
 /* Amazon links often point to a small copy. This asks for a sharper one, and falls back to the original link. */
 /* Light copies of the large photos, kept next to this file. A new photo link in the Sheet is not in this list, so it loads as it is. */
@@ -1351,7 +1346,36 @@ const picture = (p, size = 800) => p.image ? `<img src="${esc(sharp(p.image, siz
 /* Makes Arabic search forgiving: أ/إ/آ = ا, ة = ه, ى = ي, no diacritics */
 const normalize = s => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/-/g, ' ').trim();
 const categoryText = id => { const c = CATEGORIES.find(x => x.id === id); return c ? `${c.name.ar} ${c.name.en}` : ''; };
-const matches = (p, q) => { const hay = normalize(`${p.name.ar} ${p.name.en} ${p.brand} ${categoryText(p.category)}`); return normalize(q).split(/\s+/).every(w => hay.includes(w)); };
+/* Other words shoppers use for the same thing: [words found in our product names, words people may type] */
+const SYNONYMS = [
+  ['عربه stroller', 'عربيه عربات عربيات سترولر pram pushchair buggy'],
+  ['شياله carrier', 'حماله شيالات حمالات'],
+  ['عجله tricycle', 'تروسيكل تريسيكل ترايسكل دراجه دراجات عجل بسكلته trike bike bicycle'],
+  ['ببرونه bottle feeder', 'رضاعه رضاعات بزازه بيبرونه ببرونات'],
+  ['سكاته pacifier', 'لهايه لهايات تيتينه تيتينا سكاتات مصاصه soother dummy'],
+  ['شنطه backpack bag', 'حقيبه حقائب شنط'],
+  ['عضاضه teether', 'عضاضات تسنين teething'],
+  ['فرشاه brush', 'فرشه فرش'],
+  ['لعبه العاب toys', 'لعب game games']
+].map(g => g.map(x => x.split(' ')));
+/* Words too common to say what the shopper wants. They count only when nothing else was typed */
+const COMMON_WORDS = 'اطفال طفل الاطفال الطفل للاطفال للطفل بيبي للبيبي البيبي مع من في علي او baby babies kid kids child for with and the a of'.split(' ');
+const wordForms = w => {
+  const base = /^ال..../.test(w) ? w.slice(2) : /^[a-z]{2,}[^s]s$/.test(w) ? w.slice(0, -1) : w;
+  const same = SYNONYMS.filter(([ours, typed]) => [...ours, ...typed].some(x => x === base || (base.length > 3 && x.startsWith(base)))).flatMap(([ours]) => ours);
+  return [...new Set([w, base, ...same])];
+};
+/* Products that fit the most words, best first. The first word of the name counts most, then the name and brand, then the category */
+function searchProducts(q) {
+  const all = normalize(q).split(/\s+/).filter(Boolean), main = all.filter(w => !COMMON_WORDS.includes(w)), words = (main.length ? main : all).map(wordForms);
+  const found = PRODUCTS.map(p => {
+    const name = normalize(`${p.name.ar} ${p.name.en} ${p.brand}`), cat = normalize(categoryText(p.category));
+    const points = words.map(forms => forms.some(x => name.startsWith(x)) ? 3 : forms.some(x => name.includes(x)) ? 2 : forms.some(x => cat.includes(x)) ? 1 : 0);
+    return { p, hits: points.filter(Boolean).length, points: points.reduce((a, b) => a + b, 0) };
+  });
+  const most = Math.max(0, ...found.map(x => x.hits));
+  return most ? found.filter(x => x.hits === most).sort((a, b) => b.points - a.points).map(x => x.p) : [];
+}
 
 function save() {
   try { localStorage.setItem('mumzstore', JSON.stringify({ lang: state.lang, cart: state.cart, wish: [...state.wish], zone: state.zone, city: state.city, promo: state.promo })); } catch (e) { /* storage unavailable: the shop still works */ }
@@ -1445,9 +1469,9 @@ function applyLanguage() {
   $('pay').innerHTML = `<li>${icon('cash', 'i-sm')}${esc(t('cod'))}</li>` + (STORE.wallet ? `<li>${icon('phone', 'i-sm')}${esc(t('wallet'))}</li>` : '');
   $('footCats').innerHTML = liveCats().slice(0, 5).map(c => `<li><button type="button" data-action="category" data-id="${c.id}">${esc(L(c.name))}</button></li>`).join('');
   $('faq').innerHTML = t('faq').filter(f => f[0] !== 'promo' || STORE.promo.code).map(([id, q, a]) => `<details name="faq" data-topic="${id}"><summary>${esc(q)}${icon('down')}</summary><p>${esc(a)}</p></details>`).join('');
-  const brands = BRANDS.filter(b => PRODUCTS.some(p => p.brand === b.name));
+  const brands = liveBrands();
   $('brandsSection').hidden = !brands.length;
-  $('brands').innerHTML = brands.map(b => `<li><button type="button" lang="en" data-action="brand" data-id="${esc(b.name)}">${esc(b.name)}</button></li>`).join('');
+  $('brands').innerHTML = brands.map(b => `<li><button type="button" lang="en" data-action="brand" data-id="${esc(b)}">${esc(b)}</button></li>`).join('');
   $('search').value = state.query; $('searchClear').hidden = !state.query; closeSuggest();
   renderZones(); renderHero(); renderCats(); renderNav(); renderCart(); renderWishCount();
   if (ready) { renderFlash(); renderList(); }
@@ -1525,8 +1549,9 @@ function renderFlash() { $('flashGrid').innerHTML = PRODUCTS.filter(p => p.flash
 function renderList() {
   $('sort').querySelector('[value="rating"]').hidden = !hasReviews();
   const sort = $('sort').value;
-  const list = PRODUCTS.filter(p => (!state.wishOnly || state.wish.has(p.id)) && (state.category === 'all' || p.category === state.category)
-    && (state.filter === 'all' || p.tags.includes(state.filter)) && (!state.brand || p.brand === state.brand) && (!state.query || matches(p, state.query)));
+  const pool = state.query ? searchProducts(state.query) : state.filter === 'new' ? newest() : [...PRODUCTS];
+  const list = pool.filter(p => (!state.wishOnly || state.wish.has(p.id)) && (state.category === 'all' || p.category === state.category)
+    && (state.filter === 'all' || (state.filter === 'new' ? newest().includes(p) : p.tags.includes(state.filter))) && (!state.brand || p.brand === state.brand));
   if (sort === 'priceAsc') list.sort((a, b) => a.price - b.price);
   if (sort === 'priceDesc') list.sort((a, b) => b.price - a.price);
   if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
@@ -1534,7 +1559,7 @@ function renderList() {
   const cat = CATEGORIES.find(c => c.id === state.category);
   $('listTitle').textContent = state.wishOnly ? t('wishlist') : state.query ? t('resultsFor', state.query) : state.brand || (cat ? L(cat.name) : t('listTitle'));
   $('listCount').textContent = t('count', list.length);
-  $('tabs').innerHTML = [['all', 'all'], ['best', 'tabBest'], ['new', 'tabNew'], ...(hasReviews() ? [['top', 'tabTop']] : [])].map(([id, k]) => `<button type="button" data-action="filter" data-id="${id}" data-key="${id}" aria-pressed="${state.filter === id}">${esc(t(k))}</button>`).join('');
+  $('tabs').innerHTML = [['all', 'all'], ...(PRODUCTS.some(p => p.tags.includes('best')) ? [['best', 'tabBest']] : []), ['new', 'tabNew'], ...(hasReviews() ? [['top', 'tabTop']] : [])].map(([id, k]) => `<button type="button" data-action="filter" data-id="${id}" data-key="${id}" aria-pressed="${state.filter === id}">${esc(t(k))}</button>`).join('');
   const chips = [state.wishOnly && ['wishOnly', t('wishlist')], cat && ['category', L(cat.name)], state.brand && ['brand', state.brand], state.query && ['query', state.query]].filter(Boolean);
   $('chips').hidden = !chips.length;
   $('chips').innerHTML = chips.map(([k, v]) => `<button type="button" data-action="dropFilter" data-id="${k}" aria-label="${esc(t('removeFilter'))}: ${esc(v)}">${esc(v)}${icon('close', 'i-sm')}</button>`).join('');
@@ -1580,7 +1605,7 @@ function renderSuggest() {
   $('searchClear').hidden = !q;
   if (!q) return closeSuggest();
   const cats = liveCats().filter(c => normalize(`${c.name.ar} ${c.name.en}`).includes(normalize(q))).slice(0, 2);
-  const items = PRODUCTS.filter(p => matches(p, q)).slice(0, 5);
+  const items = searchProducts(q).slice(0, 5);
   const row = (i, attrs, body, cls = '') => `<div class="suggest-item ${cls}" role="option" id="sg${i}" aria-selected="false" ${attrs}>${body}</div>`;
   let n = 0;
   $('suggest').innerHTML = cats.length + items.length === 0 ? `<p class="suggest-empty">${esc(t('noSuggest', q))}</p>`
@@ -1742,7 +1767,7 @@ function renderPdp() {
           ${galleryHTML(p)}
         </div>
         <div>
-          <div class="pdp-top">${BRANDS.some(b => b.name === p.brand) ? `<button type="button" class="brand" data-action="brand" data-id="${esc(p.brand)}">${esc(p.brand)}</button>` : `<span class="brand">${esc(p.brand)}</span>`}${ratingHTML(p)}</div>
+          <div class="pdp-top">${liveBrands().includes(p.brand) ? `<button type="button" class="brand" data-action="brand" data-id="${esc(p.brand)}">${esc(p.brand)}</button>` : `<span class="brand">${esc(p.brand)}</span>`}${ratingHTML(p)}</div>
           <h1>${esc(L(p.name))}</h1>
           <div class="prices">${pricesHTML(p, true)}</div>
           ${optionsHTML(p, 'pdp')}
@@ -1921,7 +1946,7 @@ function offerDue() {
   const o = STORE.popup;
   if (!o || !(STORE.promo.code || L(o.title))) return false;
   if (offerPreview()) return true;
-  if (state.promo) return false;
+  if (state.promo || state.cart.length) return false;   /* someone who is already buying is left alone */
   try { const seen = JSON.parse(localStorage.getItem(OFFER_KEY) || '{}'); return seen.id !== offerId() || Date.now() - seen.at > OFFER_DAYS * 864e5; }
   catch (e) { return true; }
 }
