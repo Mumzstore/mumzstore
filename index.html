@@ -1883,6 +1883,10 @@ function applyCatalog(c, redraw = true) {
   if (!c || !Array.isArray(c.products) || !c.settings) return;
   /* The Sheet fills an empty brand with the shop's own name. Only the box is ours: for the rest, show no brand */
   c = { ...c, products: c.products.map(p => p.brand === BUNDLE.brand && p.id !== BUNDLE.id ? { ...p, brand: '' } : p) };
+  /* Photos of this site may be full links in the Sheet (https://mumzstore.com/images/...): use their short form everywhere */
+  const own = x => typeof x === 'string' ? x.trim().replace(/^https?:\/\/(www\.)?mumzstore\.com\/(?=images\/)/i, '') : x;
+  c = { ...c, products: c.products.map(p => ({ ...p, image: own(p.image), ...(p.images && { images: p.images.map(own) }), ...(p.photos && { photos: p.photos.map(l => (l || []).map(own)) }), ...(p.article && { article: p.article.map(a => ({ ...a, image: own(a.image) })) }) })),
+    settings: c.settings.popup ? { ...c.settings, popup: { ...c.settings.popup, image: own(c.settings.popup.image) } } : c.settings };
   const text = JSON.stringify([c.products, c.settings]);
   if (text === catalogText) return;
   catalogText = text;
