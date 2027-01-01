@@ -500,6 +500,10 @@ dialog[open]::backdrop { opacity: 1; }
 .opts .thumb { width: 44px; height: 50px; }
 .opts .has-photo > span { justify-content: flex-start; padding: 5px; padding-inline-end: 10px; text-align: start; }
 .opts input:checked + span { border-color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine); color: var(--wine); }
+.opts .is-sold, .opts .is-sold input { cursor: not-allowed; }
+.opts .is-sold > span, .opts .is-sold:hover > span { border-color: var(--line); background: var(--tile); color: var(--muted); }
+.opts .is-sold .thumb { opacity: .45; }
+.opts .is-sold small { display: block; font-size: .75rem; }
 .opts input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 3px; }
 .qv-buy { display: flex; gap: 10px; margin-top: 24px; }
 .qv-buy .btn { flex: 1; min-height: 52px; padding-inline: 12px; }
@@ -1192,7 +1196,7 @@ const TEXT = {
     promoPh: 'كود الخصم', apply: 'تطبيق', promoOn: 'تم تطبيق الخصم', promoRemove: 'إزالة كود الخصم', promoErr: 'كود الخصم غير صالح. تأكدي من كتابته وحاولي مرة أخرى.', promoExpired: 'انتهت مدة كود الخصم.', promoLimit: 'انتهى عدد مرات استخدام هذا الكود.', promoUsed: 'هذا الكود لمرة واحدة، وسبق استخدامه بنفس رقم الموبايل.', promoGone: 'تم تحديث الإجمالي بدون الخصم.', promoNeed: x => `أضيفي بقيمة ${x} لتفعيل الخصم`, offerMin: x => `للطلبات من ${x}`,
     subtotal: 'المجموع الفرعي', discount: () => `الخصم (${state.promo ? state.promo.percent : 0}%)`, ship: 'الشحن', free: 'مجاني', total: 'الإجمالي', checkout: 'إتمام الطلب',
     checkoutTitle: 'إتمام الطلب', checkoutLead: 'أدخلي بيانات التوصيل لتأكيد طلبك', fName: 'الاسم بالكامل', fPhone: 'رقم الموبايل', fAddress: 'العنوان بالتفصيل', addressPh: 'الشارع، رقم المبنى والشقة', payWith: 'طريقة الدفع', wallet: 'محفظة إلكترونية', transferHow: 'حوّلي المبلغ من محفظتك على الرقم التالي، ثم أرفقي صورة التحويل.', transferAmount: 'المبلغ', transferTo: 'رقم المحفظة', transferName: 'اسم المستفيد', copyNumber: 'نسخ الرقم', tNumber: 'تم نسخ الرقم', receiptAdd: 'إرفاق صورة التحويل (إجباري)', receiptOk: 'تم إرفاق الصورة', receiptHint: 'لقطة شاشة يظهر فيها المبلغ والتاريخ', errReceipt: 'أرفقي صورة التحويل لإكمال الطلب', errImage: 'تعذّر فتح الصورة. اختاري صورة بصيغة JPG أو PNG', paidAlready: () => ` إذا كنتِ قد حوّلتِ المبلغ بالفعل، راسلينا على ${STORE.email}`, okWallet: 'استلمنا طلبك وصورة التحويل. سنراجع التحويل ونتواصل معكِ للتأكيد. رقم طلبك:', okWalletTitle: 'تم استلام طلبك', confirm: 'تأكيد الطلب',
-    errName: 'اكتبي الاسم بالكامل', errPhone: 'اكتبي رقم موبايل مصري من 11 رقماً يبدأ بـ 01', errAddress: 'اكتبي العنوان بالتفصيل ليصل المندوب بسهولة', soldOut: 'نفدت الكمية', errChanged: 'تغيّر سعر أو مخزون أحد المنتجات. راجعي الإجمالي الجديد ثم أكدي الطلب مرة أخرى.', cartChanged: 'لم تعد منتجات السلة متوفرة', errConnect: 'تعذّر الاتصال. تأكدي من الإنترنت وحاولي مرة أخرى.', errSend: 'لم نتمكن من إرسال طلبك. تأكدي من الاتصال بالإنترنت وحاولي مرة أخرى.',
+    errName: 'اكتبي الاسم بالكامل', errPhone: 'اكتبي رقم موبايل مصري من 11 رقماً يبدأ بـ 01', errAddress: 'اكتبي العنوان بالتفصيل ليصل المندوب بسهولة', soldOut: 'نفدت الكمية', errChanged: 'تغيّر سعر أو مخزون أحد المنتجات. راجعي الإجمالي الجديد ثم أكدي الطلب مرة أخرى.', cartChanged: 'لم تعد منتجات السلة متوفرة', lineGone: 'نفدت كمية أحد المنتجات، فأزلناه من السلة', errConnect: 'تعذّر الاتصال. تأكدي من الإنترنت وحاولي مرة أخرى.', errSend: 'لم نتمكن من إرسال طلبك. تأكدي من الاتصال بالإنترنت وحاولي مرة أخرى.',
     okTitle: 'تم تأكيد طلبك بنجاح', okText: 'شكراً لتسوقك من ممزستور. سيتواصل معكِ مندوبنا قريباً. رقم طلبك:', back: 'العودة للتسوق',
     demo: 'وضع تجريبي: لم يتم إرسال هذا الطلب. أضيفي رابط endpoint في إعدادات المتجر قبل الإطلاق.', demoNews: 'وضع تجريبي: لم يتم حفظ البريد الإلكتروني.',
     option: 'المقاس / الخيار', qty: 'الكمية', inStock: 'متوفر في المخزون', save: x => `وفّري ${x}`, noteShip: () => `توصيل خلال ${STORE.delivery.from} إلى ${STORE.delivery.to} أيام، مجاناً من ${money(STORE.shipping.freeFrom)}`,
@@ -1234,7 +1238,7 @@ const TEXT = {
     promoPh: 'Promo code', apply: 'Apply', promoOn: 'applied', promoRemove: 'Remove promo code', promoErr: 'That code is not valid. Check the spelling and try again.', promoExpired: 'This code has expired.', promoLimit: 'This code has reached its usage limit.', promoUsed: 'This code works once, and this mobile number has already used it.', promoGone: 'The total has been updated without the discount.', promoNeed: x => `Add ${x} more to use it`, offerMin: x => `On orders from ${x}`,
     subtotal: 'Subtotal', discount: () => `Discount (${state.promo ? state.promo.percent : 0}%)`, ship: 'Shipping', free: 'Free', total: 'Total', checkout: 'Checkout',
     checkoutTitle: 'Checkout', checkoutLead: 'Enter your delivery details to confirm your order', fName: 'Full name', fPhone: 'Mobile number', fAddress: 'Delivery address', addressPh: 'Street, building and apartment', payWith: 'Payment method', wallet: 'Mobile wallet', transferHow: 'Send the amount from your wallet to this number, then attach a screenshot of the transfer.', transferAmount: 'Amount', transferTo: 'Wallet number', transferName: 'Recipient name', copyNumber: 'Copy number', tNumber: 'Number copied', receiptAdd: 'Attach transfer screenshot (required)', receiptOk: 'Screenshot attached', receiptHint: 'It should show the amount and date', errReceipt: 'Attach the transfer screenshot to complete your order', errImage: 'We could not open that image. Choose a JPG or PNG', paidAlready: () => ` If you have already sent the money, email us at ${STORE.email}`, okWallet: 'We have your order and transfer screenshot. We will check the transfer and contact you to confirm. Your order number:', okWalletTitle: 'Order received', confirm: 'Confirm order',
-    errName: 'Enter your full name', errPhone: 'Enter an 11-digit Egyptian mobile number starting with 01', errAddress: 'Enter your full address so the courier can find you', soldOut: 'Sold out', errChanged: 'A price or stock level has changed. Review the new total, then confirm again.', cartChanged: 'The items in your cart are no longer available', errConnect: 'We could not connect. Check your internet and try again.', errSend: 'We could not send your order. Check your connection and try again.',
+    errName: 'Enter your full name', errPhone: 'Enter an 11-digit Egyptian mobile number starting with 01', errAddress: 'Enter your full address so the courier can find you', soldOut: 'Sold out', errChanged: 'A price or stock level has changed. Review the new total, then confirm again.', cartChanged: 'The items in your cart are no longer available', lineGone: 'One item has sold out, so we removed it from your cart', errConnect: 'We could not connect. Check your internet and try again.', errSend: 'We could not send your order. Check your connection and try again.',
     okTitle: 'Order confirmed', okText: 'Thank you for shopping with Mumzstore. We will contact you soon. Your order number:', back: 'Continue shopping',
     demo: 'Demo mode: this order was not sent. Add your endpoint URL in the store settings before launch.', demoNews: 'Demo mode: this email was not saved.',
     option: 'Size / option', qty: 'Quantity', inStock: 'In stock', save: x => `Save ${x}`, noteShip: () => `Delivery in ${STORE.delivery.from} to ${STORE.delivery.to} days, free from ${money(STORE.shipping.freeFrom)}`,
@@ -1291,6 +1295,10 @@ const videoOf = url => { const m = /^\/?images\/(\d+)\/(video[\w-]*)\.webp$/.exe
 const videosOf = p => [...new Set([...(p.photos || []).flat(), ...(p.images || [])])].filter(videoOf);
 const videoHTML = p => videosOf(p).map(x => `<section class="article-part"><h3>${esc(t('videoTitle'))}</h3><div class="pdp-video"><button type="button" class="video-play" data-action="playVideo" data-src="${esc(x)}" aria-label="${esc(`${t('playVideo')}: ${L(p.name)}`)}"><img src="${esc(photoUrl(x))}" alt="" loading="lazy"><span class="play-mark">${icon('play')}</span></button></div></section>`).join('');
 const asPhoto = (p, image) => ({ image, art: p.art, scene: image === p.image && isScene(p) });
+/* A colour marked "خلص" in the Sheet's photos tab. On the "all options" row it means the whole product */
+const SOLD_MARK = 'images/sold-out.webp';
+const isSold = (p, opt) => !!p.sold?.[opt];
+const firstOption = p => Math.max(0, p.options.findIndex((o, i) => !isSold(p, i)));
 const optionPicture = (p, opt, size) => { const image = optionPhotos(p, opt)[0]; return image ? picture(asPhoto(p, image), size) : drawing(p.art); };
 const drawing = art => `<svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-${art}"/></svg>`;
 const picture = (p, size = 800) => p.image ? `<img src="${esc(sharp(p.image, size))}" alt="" loading="lazy" data-raw="${esc(photoUrl(p.image))}" data-art="${esc(p.art)}"${p.scene || isScene(p) ? ' class="is-scene"' : ''}>` : drawing(p.art);
@@ -1558,7 +1566,7 @@ const optionsHaveOwnPhoto = p => { const first = p.options.map((o, i) => (p.phot
 const optionsHTML = (p, where) => {
   if (p.options.length < 2) return '';
   const shots = optionsHaveOwnPhoto(p), wide = shots || [2, 4].includes(p.options.length) || p.options.some(o => L(o).length > 11);
-  return `<fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div${wide ? ' class="wide"' : ''}>${p.options.map((o, i) => `<label${shots ? ' class="has-photo"' : ''}><input type="radio" name="opt-${where}" value="${i}"${i === buy[where].opt ? ' checked' : ''}><span>${shots ? `<i class="thumb">${optionPicture(p, i, 200)}</i>` : ''}${esc(L(o))}</span></label>`).join('')}</div></fieldset>`;
+  return `<fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div${wide ? ' class="wide"' : ''}>${p.options.map((o, i) => `<label class="${shots ? 'has-photo' : ''}${isSold(p, i) ? ' is-sold' : ''}"><input type="radio" name="opt-${where}" value="${i}"${i === buy[where].opt && !isSold(p, i) ? ' checked' : ''}${isSold(p, i) ? ' disabled' : ''}><span>${shots ? `<i class="thumb">${optionPicture(p, i, 200)}</i>` : ''}${isSold(p, i) ? `<span>${esc(L(o))}<small>${esc(t('soldOut'))}</small></span>` : esc(L(o))}</span></label>`).join('')}</div></fieldset>`;
 };
 const stepperHTML = (p, where) => { const q = buy[where].qty; return `<div class="stepper" role="group" aria-label="${esc(t('qty'))}"><button type="button" data-action="buyQty" data-id="-1" aria-label="${esc(t('minus'))}"${q <= 1 ? ' disabled' : ''}>${icon('minus', 'i-sm')}</button><output aria-live="polite">${q}</output><button type="button" data-action="buyQty" data-id="1" aria-label="${esc(t('plus'))}"${q >= maxQty(p) ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div>`; };
 const buyBtnHTML = (p, cls = '') => `<button type="button" class="btn btn-main ${cls}" data-action="buyAdd"${maxQty(p) < 1 ? ' disabled' : ''}>${esc(t(maxQty(p) < 1 ? 'soldOut' : 'add'))}</button>`;
@@ -1567,11 +1575,11 @@ const notesHTML = p => `<ul class="qv-notes">${maxQty(p) < 1 ? '' : `<li>${icon(
 function openQuick(id) {
   const p = findProduct(id);
   if (!p) return;
-  buy.qv = { id, opt: 0, qty: 1 };
+  buy.qv = { id, opt: firstOption(p), qty: 1 };
   $('qvBody').innerHTML = `
     <div class="qv" data-buy="qv">
       <button type="button" class="icon-btn qv-close" data-action="close" aria-label="${esc(t('close'))}">${icon('close')}</button>
-      <div class="qv-media tile">${optionPicture(p, 0, 1000)}</div>
+      <div class="qv-media tile">${optionPicture(p, buy.qv.opt, 1000)}</div>
       <div class="qv-body">
         <div class="qv-top"><span class="brand">${esc(p.brand)}</span>${ratingHTML(p)}</div>
         <h2 id="qvTitle">${esc(L(p.name))}</h2>
@@ -1656,7 +1664,7 @@ function renderPdp() {
     box.innerHTML = `<div class="wrap section"><div class="empty"><svg viewBox="0 0 160 160" aria-hidden="true"><use href="#art-duck"/></svg><h3>${esc(t('goneTitle'))}</h3><p>${esc(t('goneText'))}</p><button type="button" class="btn btn-main" data-action="category" data-id="all">${esc(t('emptyBtn'))}</button></div></div>`;
     return;
   }
-  if (buy.pdp?.id !== p.id || !p.options[buy.pdp.opt]) buy.pdp = { id: p.id, opt: 0, qty: 1 };
+  if (buy.pdp?.id !== p.id || !p.options[buy.pdp.opt] || isSold(p, buy.pdp.opt)) buy.pdp = { id: p.id, opt: firstOption(p), qty: 1 };
   buy.pdp.qty = Math.max(1, Math.min(buy.pdp.qty, maxQty(p)));
   const cat = CATEGORIES.find(c => c.id === p.category), sold = maxQty(p) < 1, isBundle = p === BUNDLE;
   const specs = (p.specs || []).map(L).map(x => { const at = x.indexOf(':'); return at < 1 ? [x, ''] : [x.slice(0, at).trim(), x.slice(at + 1).trim()]; });
@@ -1796,9 +1804,11 @@ function renderCart() {
   });
 }
 
-function addToCart(id, opt = 0, qty = 1, quiet = false) {
+function addToCart(id, opt, qty = 1, quiet = false) {
   const p = findProduct(id);
   if (!p) return false;
+  opt ??= firstOption(p);
+  if (isSold(p, opt)) { toast(t('soldOut')); return false; }
   const room = maxQty(p) - inCart(id), n = Math.min(qty, room);
   if (n <= 0) { toast(t('tMax', maxQty(p))); return false; }
   const line = state.cart.find(i => i.id === id && i.opt === opt);
@@ -1896,6 +1906,12 @@ function applyCatalog(c, redraw = true) {
   const own = x => typeof x === 'string' ? x.trim().replace(/^https?:\/\/(www\.)?mumzstore\.com\/(?=images\/)/i, '') : x;
   c = { ...c, products: c.products.map(p => ({ ...p, image: own(p.image), ...(p.images && { images: p.images.map(own) }), ...(p.photos && { photos: p.photos.map(l => (l || []).map(own)) }), ...(p.article && { article: p.article.map(a => ({ ...a, image: own(a.image) })) }) })),
     settings: c.settings.popup ? { ...c.settings, popup: { ...c.settings.popup, image: own(c.settings.popup.image) } } : c.settings };
+  c.products = c.products.map(p => {
+    const marked = l => (l || []).includes(SOLD_MARK), clean = l => l.filter(x => x !== SOLD_MARK);
+    const sold = p.options.map((o, i) => !!p.sold?.[i] || marked(p.photos?.[i])), all = marked(p.images) || sold.every(Boolean);
+    if (!all && !sold.some(Boolean)) return p;
+    return { ...p, sold, ...(all && { stockLeft: 0 }), ...(p.images && { images: clean(p.images) }), ...(p.photos && { photos: p.photos.map(l => clean(l || [])) }) };
+  });
   const text = JSON.stringify([c.products, c.settings]);
   if (text === catalogText) return;
   catalogText = text;
@@ -1908,7 +1924,9 @@ function applyCatalog(c, redraw = true) {
   BUNDLE.off = !b;
   Object.assign(STORE, { promo: set.promo, codes: !!set.codes, shipping: set.shipping, zones: set.zones || [], exchangeDays: set.returnsDays, heroProduct: set.heroProduct || null, popup: set.popup || null, flashEndsAt: set.flashEndsAt, wallet: set.wallet || null });
   if (!redraw) return;
+  const lines = state.cart.length;
   pruneCart(); save();
+  if (state.cart.length && state.cart.length < lines) toast(t('lineGone'));
   const typed = $('search').value;
   applyLanguage(); tick();
   $('search').value = typed; $('searchClear').hidden = !typed;
@@ -1921,7 +1939,7 @@ function pruneCart() {
   const used = {};
   state.cart = state.cart.filter(i => {
     const p = findProduct(i.id);
-    if (!p || p.off || !p.options[i.opt]) return false;
+    if (!p || p.off || !p.options[i.opt] || isSold(p, i.opt)) return false;
     i.qty = Math.min(i.qty, maxQty(p) - (used[i.id] || 0));
     used[i.id] = (used[i.id] || 0) + i.qty;
     return i.qty > 0;

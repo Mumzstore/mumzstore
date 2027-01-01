@@ -16,6 +16,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const address = (lang, id) => SITE + (lang === 'en' ? '/en' : '') + (id === null ? '/' : `/p/${id}`);
 const short = s => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > 160 ? s.slice(0, 157).replace(/\s\S*$/, '') + '…' : s; };
 
+/* Sold out: no stock left, or "خلص" chosen in the Sheet's photos tab for the whole product or for every colour */
+const SOLD_MARK = 'images/sold-out.webp';
+const soldOut = p => p.stockLeft === 0 || !!p.images?.includes(SOLD_MARK) || (!!p.photos?.length && p.photos.every(l => l.includes(SOLD_MARK)));
+
 /* Builds one page: its title, description, language links, and the main words Google reads before the shop starts */
 async function page(request, env, lang, id) {
   const file = await env.ASSETS.fetch(new Request(new URL('/', request.url)));
@@ -43,7 +47,7 @@ ${data ? `<script>window.pageCatalog = ${JSON.stringify(data).replace(/</g, '\\u
   if (lang === 'en') put('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
   const price = x => `<p class="price">${esc(t.money(x.price))}</p>`;
   if (p) {
-    put('<div id="pdp" hidden></div>', `<div id="pdp"><div class="wrap section"><h1>${esc(name)}</h1>${price(p)}<p>${p.stockLeft === 0 ? t.sold : t.stock}</p><p>${esc(p.desc?.[lang])}</p></div></div>`);
+    put('<div id="pdp" hidden></div>', `<div id="pdp"><div class="wrap section"><h1>${esc(name)}</h1>${price(p)}<p>${soldOut(p) ? t.sold : t.stock}</p><p>${esc(p.desc?.[lang])}</p></div></div>`);
     put('<div id="home">', '<div id="home" hidden>');
   } else if (id === null) {
     put('<div class="wrap" id="hero"></div>', `<div class="wrap" id="hero"><div><h1>${esc(name)}</h1><p>${esc(t.about)}</p></div></div>`);
