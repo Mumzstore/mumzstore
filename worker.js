@@ -2,8 +2,6 @@
    The page still asks the Sheet itself right after, and orders never pass through here. */
 const SHEET = 'https://script.google.com/macros/s/AKfycbyQgInDtnLt7MLJR9EC58_cZ9bOG5gI2fNrUjk9srUg16uMaH38pTzpI2jb7g6Cjnq37g/exec';
 
-/* Demo items, hidden from the shop. Same list as HIDDEN in index.html */
-const HIDDEN = [1, 2, 3, 4, 5, 6, 7, 8, 99];
 const HOST = 'mumzstore.com';
 /* Products whose details are confirmed, by number. Only these are offered to Google: the others
    work for shoppers, but their pages say noindex and stay out of the sitemap. */
@@ -17,13 +15,12 @@ const TEXT = {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const address = (lang, id) => SITE + (lang === 'en' ? '/en' : '') + (id === null ? '/' : `/p/${id}`);
 const short = s => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > 160 ? s.slice(0, 157).replace(/\s\S*$/, '') + '…' : s; };
-const visible = data => ({ ...data, products: data.products.filter(p => !HIDDEN.includes(p.id)) });
 
 /* Builds one page: its title, description, language links, and the main words Google reads before the shop starts */
 async function page(request, env, lang, id) {
   const file = await env.ASSETS.fetch(new Request(new URL('/', request.url)));
   let html = await file.text(), data = null;
-  try { const saved = await env.CATALOG.get('catalog'); data = saved && visible(JSON.parse(saved)); } catch (e) { console.error(e); }
+  try { const saved = await env.CATALOG.get('products'); data = saved && JSON.parse(saved); } catch (e) { console.error(e); }
   const t = TEXT[lang], p = id === null || !data ? null : data.products.find(x => x.id === id);
   const missing = id !== null && !!data && !p;
   const name = p ? p.name[lang] : missing ? t.gone : t.heading, title = p ? `${name} | ${t.name}` : missing ? `${t.gone} | ${t.name}` : t.title;
@@ -64,7 +61,7 @@ async function refresh(env) {
   const res = await fetch(SHEET, { signal: AbortSignal.timeout(25000) });
   const text = await res.text(), data = JSON.parse(text);
   if (!data.ok || !Array.isArray(data.products) || !data.settings) throw new Error('Unexpected answer from the Sheet');
-  if (text !== await env.CATALOG.get('catalog')) await env.CATALOG.put('catalog', text);
+  if (text !== await env.CATALOG.get('products')) await env.CATALOG.put('products', text);
   return text;
 }
 
@@ -84,7 +81,7 @@ export default {
     if (url.pathname === '/sitemap.xml') return sitemap();
     if (url.pathname !== '/catalog') return env.ASSETS.fetch(request);
     try {
-      const data = visible(JSON.parse(await env.CATALOG.get('catalog') || await refresh(env)));
+      const data = JSON.parse(await env.CATALOG.get('products') || await refresh(env));
       return new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     } catch (e) { return new Response('null', { status: 503, headers: { 'content-type': 'application/json' } }); }
   },

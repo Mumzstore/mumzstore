@@ -1158,12 +1158,8 @@ const BUNDLE = { id: 99, brand: 'Mumzstore', art: 'box', price: 1499, image: 'ht
   name: { ar: 'بوكس أساسيات الأم الجديدة', en: 'New Mom Essentials Box' }, options: [{ ar: '4 قطع', en: '4-piece box' }],
   desc: { ar: 'كل ما تحتاجينه للمستشفى والأشهر الأولى في صندوق واحد.', en: 'Hospital bag and first-month essentials in one box.' } };
 
-/* HIDDEN PRODUCTS: the demo items. They stay in the Sheet but are never shown or sold.
-   To show one again, remove its number here and in worker.js. */
-const HIDDEN = [1, 2, 3, 4, 5, 6, 7, 8, 99];
-const shown = p => !HIDDEN.includes(p.id);
-PRODUCTS.splice(0, PRODUCTS.length, ...PRODUCTS.filter(shown));
-BUNDLE.off = !shown(BUNDLE);
+/* Which products appear is decided in the Sheet, by the "ظاهر" checkbox. The box stays off until the Sheet shows it. */
+BUNDLE.off = true;
 
 /* ==========================================================================
    B. INTERFACE TEXT   (functions are used where a number or price is inserted)
@@ -1306,7 +1302,7 @@ function save() {
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem('mumzstore') || '{}');
-    state.cart = (d.cart || []).filter(i => shown(i) && findProduct(i.id)?.options[i.opt] && i.qty > 0);
+    state.cart = (d.cart || []).filter(i => findProduct(i.id)?.options[i.opt] && i.qty > 0);
     state.wish = new Set((d.wish || []).filter(id => PRODUCTS.some(p => p.id === id)));
     state.zone = STORE.zones.some(z => z.ar === d.zone) ? d.zone : '';
     state.city = state.zone && typeof d.city === 'string' ? d.city : '';
@@ -1877,7 +1873,6 @@ const CATALOG_KEY = 'mumzstore-catalog';
 let catalogText = '', catalogDone = false;
 function applyCatalog(c, redraw = true) {
   if (!c || !Array.isArray(c.products) || !c.settings) return;
-  c = { ...c, products: c.products.filter(shown) };
   const text = JSON.stringify([c.products, c.settings]);
   if (text === catalogText) return;
   catalogText = text;
