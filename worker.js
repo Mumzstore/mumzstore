@@ -9,7 +9,7 @@ const CONFIRMED = [];
 
 const SITE = `https://${HOST}`;
 const TEXT = {
-  ar: { name: 'ممزستور', title: 'ممزستور | متجر الأمهات والأطفال', about: 'مستلزمات مختارة للأم والطفل مع توصيل لباب البيت في مصر.', heading: 'لأول أيامه، ولكل ما بعدها', stock: 'متوفر', sold: 'نفدت الكمية', gone: 'هذا المنتج غير متاح', money: n => `${n.toLocaleString('en-US')} ج.م` },
+  ar: { name: 'ممزستور', title: 'ممزستور | متجر الأمهات والأطفال', about: 'مستلزمات مختارة للأم والطفل مع توصيل لباب البيت في مصر.', heading: 'لأول أيامه، ولكل اللي جي', stock: 'متوفر', sold: 'نفدت الكمية', gone: 'هذا المنتج غير متاح', money: n => `${n.toLocaleString('en-US')} ج.م` },
   en: { name: 'Mumzstore', title: 'Mumzstore | Mom & Baby Store', about: 'Considered essentials for mother and baby, delivered across Egypt.', heading: 'For the first days, and all that follow', stock: 'In stock', sold: 'Sold out', gone: 'This product is not available', money: n => `EGP ${n.toLocaleString('en-US')}` }
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
