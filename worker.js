@@ -65,8 +65,10 @@ async function refresh(env) {
   return text;
 }
 
+let asked = 0;   /* last time a page reported that the Sheet has changed */
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     /* One address only: www and http move permanently to https://mumzstore.com */
     if (url.hostname === 'www.' + HOST || (url.hostname === HOST && url.protocol === 'http:')) {
@@ -80,6 +82,11 @@ export default {
     }
     if (url.pathname === '/sitemap.xml') return sitemap();
     if (url.pathname !== '/catalog') return env.ASSETS.fetch(request);
+    /* A page saw newer data in the Sheet: read the Sheet again now instead of waiting for the next 5 minutes */
+    if (url.searchParams.has('new')) {
+      if (Date.now() - asked > 20000) { asked = Date.now(); ctx.waitUntil(refresh(env).catch(e => { asked = 0; console.error(e); })); }
+      return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+    }
     try {
       const data = JSON.parse(await env.CATALOG.get('products') || await refresh(env));
       return new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });

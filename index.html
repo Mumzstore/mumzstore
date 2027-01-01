@@ -1410,15 +1410,20 @@ function renderNav() {
     + `<a href="${pageUrl(pdpId, otherLang())}" data-action="toggleLang" data-lang-link>${icon('globe')}<span class="${state.lang === 'ar' ? 'lang-en' : 'lang-ar'}">${state.lang === 'ar' ? 'English' : 'العربية'}</span></a>`;
 }
 
-const heroPick = () => [findProduct(STORE.heroProduct), findProduct(HERO.product), ...PRODUCTS].find(x => x && !x.off && x.image) || PRODUCTS[0];
+/* The product a visitor first sees in the hero stays there for that visit, so a change in the Sheet never swaps the photo
+   in front of them. The new choice appears the next time the page opens. */
+let heroId = null;
+const heroPick = () => [findProduct(heroId), findProduct(STORE.heroProduct), findProduct(HERO.product), ...PRODUCTS].find(x => x && !x.off && x.image) || PRODUCTS[0];
 function renderHero() {
   const p = heroPick();
   /* First visit: leave the photo space empty until the Sheet says which product to show */
   const waiting = STORE.endpoint && !catalogText && !catalogDone;
-  $('hero').innerHTML = `
+  if (catalogText && p) heroId = p.id;
+  const html = `
     <div><h1>${esc(L(HERO.title))}</h1><p class="hero-text">${esc(L(HERO.text))}</p>
       <div class="hero-cta"><button type="button" class="btn btn-main" data-action="category" data-id="all">${esc(L(HERO.cta))}</button>${flashOn() ? `<button type="button" class="text-link" data-action="deals">${esc(t('flashTitle'))}</button>` : ''}</div></div>
     ${waiting ? '<div class="hero-art"><span class="tile"></span></div>' : p ? `<a class="hero-art" href="${productUrl(p.id)}"><span class="tile">${picture(p, 1200).replace('loading="lazy"', 'fetchpriority="high"')}</span><span class="hero-cap"><b>${esc(L(p.name))}</b><span class="price">${money(p.price)}</span></span></a>` : ''}`;
+  if ($('hero').drawn !== html) { $('hero').innerHTML = html; $('hero').drawn = html; }   /* nothing new: leave the photo alone */
 }
 /* Category names, with one photo from each category */
 function renderCats() {
@@ -1909,8 +1914,12 @@ function pruneCart() {
 }
 async function loadCatalog() {
   if (!STORE.endpoint) return;
-  try { applyCatalog(await (await fetch(STORE.endpoint, { signal: AbortSignal.timeout(12000) })).json()); }
-  catch (e) { /* offline or slow: keep showing the last known products */ }
+  try {
+    const c = await (await fetch(STORE.endpoint, { signal: AbortSignal.timeout(12000) })).json(), old = window.pageCatalog;
+    applyCatalog(c);
+    /* The Sheet changed since the quick copy was saved: ask the site to save a new one now (worker.js) */
+    if (c.ok && old && JSON.stringify([c.products, c.settings]) !== JSON.stringify([old.products, old.settings])) fetch('/catalog?new', { cache: 'no-store' }).catch(() => {});
+  } catch (e) { /* offline or slow: keep showing the last known products */ }
 }
 /* --- Promo codes ---
    The list stays private in the Sheet. The shop sends the typed code and gets back its discount, or the reason it was refused. */
