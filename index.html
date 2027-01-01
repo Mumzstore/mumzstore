@@ -490,14 +490,15 @@ dialog[open]::backdrop { opacity: 1; }
 .qv-desc { margin-top: 14px; }
 .label { display: block; font-size: var(--fs-sm); font-weight: 400; margin-bottom: 8px; }
 .opts { border: 0; padding: 0; margin-top: 24px; min-width: 0; }
-.opts > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts > div { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+.opts > .wide { grid-template-columns: repeat(2, 1fr); }
 .opts label { position: relative; cursor: pointer; }
 .opts input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.opts label > span { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding-inline: 18px; border: 1px solid var(--line-strong); border-radius: var(--r); font-size: var(--fs-sm); font-weight: 400; transition: border-color .15s, background-color .15s; }
+.opts label > span { display: flex; align-items: center; justify-content: center; gap: 10px; height: 100%; min-height: 48px; padding: 6px 8px; line-height: 1.4; text-align: center; border: 1px solid var(--line-strong); border-radius: var(--r); font-size: var(--fs-sm); font-weight: 400; transition: border-color .15s, background-color .15s; }
 .opts label:hover > span { border-color: var(--wine); }
-/* Options that have their own photos show a small one */
+/* Small photos on the options, when each option has its own */
 .opts .thumb { width: 44px; height: 50px; }
-.opts .has-photo > span { padding-inline: 5px 16px; min-height: 60px; }
+.opts .has-photo > span { justify-content: flex-start; padding: 5px; padding-inline-end: 10px; text-align: start; }
 .opts input:checked + span { border-color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine); color: var(--wine); }
 .opts input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 3px; }
 .qv-buy { display: flex; gap: 10px; margin-top: 24px; }
@@ -1552,7 +1553,13 @@ function tick() {
    ========================================================================== */
 /* Quick view and the product page share these controls. Each keeps its own choice in "buy". */
 const buy = { qv: null, pdp: null };
-const optionsHTML = (p, where) => p.options.length < 2 ? '' : `<fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div>${p.options.map((o, i) => `<label${p.photos?.[i]?.length ? ' class="has-photo"' : ''}><input type="radio" name="opt-${where}" value="${i}"${i === buy[where].opt ? ' checked' : ''}><span>${p.photos?.[i]?.length ? `<i class="thumb">${optionPicture(p, i, 200)}</i>` : ''}${esc(L(o))}</span></label>`).join('')}</div></fieldset>`;
+/* A photo sits on the buttons only when every option has a photo of its own, so all buttons match */
+const optionsHaveOwnPhoto = p => { const first = p.options.map((o, i) => (p.photos?.[i] || []).find(x => !videoOf(x))); return first.every(Boolean) && new Set(first).size === first.length; };
+const optionsHTML = (p, where) => {
+  if (p.options.length < 2) return '';
+  const shots = optionsHaveOwnPhoto(p), wide = shots || [2, 4].includes(p.options.length) || p.options.some(o => L(o).length > 11);
+  return `<fieldset class="opts"><legend class="label">${esc(t('option'))}</legend><div${wide ? ' class="wide"' : ''}>${p.options.map((o, i) => `<label${shots ? ' class="has-photo"' : ''}><input type="radio" name="opt-${where}" value="${i}"${i === buy[where].opt ? ' checked' : ''}><span>${shots ? `<i class="thumb">${optionPicture(p, i, 200)}</i>` : ''}${esc(L(o))}</span></label>`).join('')}</div></fieldset>`;
+};
 const stepperHTML = (p, where) => { const q = buy[where].qty; return `<div class="stepper" role="group" aria-label="${esc(t('qty'))}"><button type="button" data-action="buyQty" data-id="-1" aria-label="${esc(t('minus'))}"${q <= 1 ? ' disabled' : ''}>${icon('minus', 'i-sm')}</button><output aria-live="polite">${q}</output><button type="button" data-action="buyQty" data-id="1" aria-label="${esc(t('plus'))}"${q >= maxQty(p) ? ' disabled' : ''}>${icon('plus', 'i-sm')}</button></div>`; };
 const buyBtnHTML = (p, cls = '') => `<button type="button" class="btn btn-main ${cls}" data-action="buyAdd"${maxQty(p) < 1 ? ' disabled' : ''}>${esc(t(maxQty(p) < 1 ? 'soldOut' : 'add'))}</button>`;
 const notesHTML = p => `<ul class="qv-notes">${maxQty(p) < 1 ? '' : `<li>${icon('check')}${esc(p.stockLeft != null && p.stockLeft <= 5 ? t('left', p.stockLeft) : t('inStock'))}</li>`}<li>${icon('truck')}${esc(t('noteShip'))}</li></ul>`;
