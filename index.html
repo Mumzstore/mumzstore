@@ -218,7 +218,8 @@ html[lang="en"] .hero h1 { font-size: calc(var(--fs-hero) * .86); line-height: 1
 .text-link:hover { text-decoration-thickness: 2px; }
 .hero-art { display: block; }
 .hero-art .tile { overflow: visible; background: radial-gradient(closest-side, #FFFAF8 35%, rgba(255, 250, 248, 0)); aspect-ratio: 1.12; }
-.hero-art .tile img:not(.is-scene) { padding: 0; filter: brightness(1.05); }
+/* No brightness() here: iPhones let it go past white, which lights up the photo's whole square. The mask fades the photo's edges instead */
+.hero-art .tile img:not(.is-scene) { padding: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent), linear-gradient(transparent, #000 5% 95%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent) intersect, linear-gradient(transparent, #000 5% 95%, transparent); object-fit: contain; aspect-ratio: 1; width: auto; margin-inline: auto; }
 .hero-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 16px; margin-top: 6px; font-size: var(--fs-md); color: var(--wine); }
 .hero-cap b { font-weight: 400; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px; transition: text-decoration-color .2s; }
 .hero-art:hover b { text-decoration-color: currentColor; }
@@ -663,9 +664,12 @@ dialog[open]::backdrop { opacity: 1; }
   .nav, .action-cart .price { display: none; }
   /* Opening panel: photo first, then the words and one clear button */
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 0; padding-block: 14px 36px; text-align: center; }
+  .hero { background: linear-gradient(#FCF8F6, var(--petal) 78%); }
   .hero-art { order: -1; }
-  .hero-art .tile { aspect-ratio: 1.3; }
-  .hero-cap { margin-top: 0; font-size: var(--fs-sm); }
+  .hero-art .tile { aspect-ratio: 1.2; background: none; }
+  .hero-cap { flex-wrap: nowrap; margin-top: 10px; font-size: var(--fs-sm); }
+  .hero-cap b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero-cap .price { flex-shrink: 0; }
   .hero-art:not(:has(.hero-cap))::after { content: ''; display: block; height: 25px; }
   .hero h1, html[lang="en"] .hero h1 { font-size: clamp(1.75rem, 8.2vw, 2.3rem); }
   .hero-text { margin: 8px auto 0; font-size: var(--fs-md); }
@@ -1041,7 +1045,7 @@ const STORE = {
   email: 'Mumzstore@gmail.com',
   promo: { code: 'MAMA10', percent: 10 },   /* the code shown in the top bar and the offer window */
   codes: false,                   /* true when the Sheet has other working codes (they are checked there, never listed here) */
-  shipping: { fee: 70, freeFrom: 1500 },
+  shipping: { fee: 70, freeFrom: 1499 },
   zones: [],                      /* governorates and their delivery prices, filled from the Sheet (shipping tab) */
   exchangeDays: 14,
   delivery: { from: 2, to: 5 },   /* days */
