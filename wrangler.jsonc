@@ -1,5 +1,6 @@
 {
 	"name": "mumzstore",
+	"main": "worker.js",
 	"compatibility_date": "2026-12-31",
 	"workers_dev": false,
 	"preview_urls": false,
@@ -7,7 +8,11 @@
 		{ "pattern": "mumzstore.com", "custom_domain": true },
 		{ "pattern": "www.mumzstore.com", "custom_domain": true }
 	],
+	"triggers": { "crons": ["*/5 * * * *"] },
+	"kv_namespaces": [{ "binding": "CATALOG" }],
 	"assets": {
-		"directory": "."
+		"directory": ".",
+		"binding": "ASSETS",
+		"run_worker_first": ["/catalog"]
 	}
 }

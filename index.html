@@ -12,6 +12,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 7.0A10.0 10.0 0 0 1 68.7 11.3A10.0 10.0 0 0 1 83.6 23.2A10.0 10.0 0 0 1 91.9 40.4A10.0 10.0 0 0 1 91.9 59.6A10.0 10.0 0 0 1 83.6 76.8A10.0 10.0 0 0 1 68.7 88.7A10.0 10.0 0 0 1 50.0 93.0A10.0 10.0 0 0 1 31.3 88.7A10.0 10.0 0 0 1 16.4 76.8A10.0 10.0 0 0 1 8.1 59.6A10.0 10.0 0 0 1 8.1 40.4A10.0 10.0 0 0 1 16.4 23.2A10.0 10.0 0 0 1 31.3 11.3A10.0 10.0 0 0 1 50.0 7.0z' fill='%234A1322'/%3E%3Cpath d='M29 67V46a11.5 11.5 0 0 1 23 0v21M52 67V56a9.5 9.5 0 0 1 19 0v11' fill='none' stroke='%23EFDCD8' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 
 <script>
+  /* First visit: ask for the quick copy of the products straight away (see worker.js) */
+  window.quickCatalog = (function () {
+    try { if (localStorage.getItem('mumzstore-catalog')) return Promise.resolve(null); } catch (e) {}
+    return fetch('/catalog').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  })();
   /* Set the saved language before first paint so the layout never flips on load. */
   (function () {
     var lang = 'ar';
@@ -1291,7 +1296,10 @@ const isScene = p => !!p.image && STORE.scenePhotos.includes(p.id);
 const liveCats = () => CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c.id));
 const hasReviews = () => PRODUCTS.some(p => p.rating && p.reviews);
 /* Amazon links often point to a small copy. This asks for a sharper one, and falls back to the original link. */
-const sharp = (url, size) => url.replace(/^(https:\/\/m\.media-amazon\.com\/images\/I\/[^./]+)\._[^/]*_\.(\w+)$/, `$1._AC_SL${size}_.$2`);
+/* Light copies of the large photos, kept next to this file. A new photo link in the Sheet is not in this list, so it loads as it is. */
+const FAST_PHOTOS = ['7NQC0T5q', 'BV9fs3yP', 'DDmfHkNj', 'DPncX1Tp', 'JFMHkwy9', 'Q3pM4kbR', 'pBDmT5rP', 'q3FVvM67', 'yFrL5FdV'];
+const fastPhoto = url => { const id = /^https:\/\/i\.ibb\.co\/(\w+)\//.exec(url)?.[1]; return FAST_PHOTOS.includes(id) ? `images/fast/${id}.webp` : ''; };
+const sharp = (url, size) => fastPhoto(url) || url.replace(/^(https:\/\/m\.media-amazon\.com\/images\/I\/[^./]+)\._[^/]*_\.(\w+)$/, `$1._AC_SL${size}_.$2`);
 const productUrl = id => `#/p/${id}`;
 const maxQty = p => Math.min(p.stockLeft ?? STORE.maxPerItem, STORE.maxPerItem);
 /* Photos of one option. An option without photos of its own uses the main photo. */
@@ -1596,7 +1604,7 @@ function articleText(text) {
 }
 const articlePart = a => {
   const title = L(a.title) && `<h3>${esc(L(a.title))}</h3>`, body = `<div class="article-text">${articleText(L(a.text))}</div>`;
-  return a.image ? `<section class="article-part has-photo"><figure><img src="${esc(a.image)}" alt="" loading="lazy" data-photo></figure><div>${title}${body}</div></section>`
+  return a.image ? `<section class="article-part has-photo"><figure><img src="${esc(sharp(a.image, 1200))}" alt="" loading="lazy" data-photo data-raw="${esc(a.image)}"></figure><div>${title}${body}</div></section>`
     : `<section class="article-part${title ? '' : ' no-title'}">${title}${body}</section>`;
 };
 function galleryHTML(p) {
@@ -2123,7 +2131,7 @@ document.addEventListener('error', e => {
 /* Photos from your own site: if a corner is not white, the photo is a full scene and fills its frame */
 document.addEventListener('load', e => {
   const img = e.target;
-  if (img.tagName !== 'IMG' || !(img.dataset.art || 'photo' in img.dataset) || new URL(img.src).origin !== location.origin || img.dataset.seen) return;
+  if (img.tagName !== 'IMG' || !(img.dataset.art || 'photo' in img.dataset) || new URL(img.src).origin !== location.origin || img.dataset.seen || img.src.includes('/images/fast/')) return;
   img.dataset.seen = '1';
   try {
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 20; g.fillStyle = '#fff'; g.fillRect(0, 0, 20, 20); g.drawImage(img, 0, 0, 20, 20);
@@ -2176,8 +2184,10 @@ applyLanguage(); tick(); setInterval(tick, 1000);
 /* Swap the placeholders for products once fonts are in (600 ms at most).
    On a first visit with a connected Sheet, wait for the Sheet instead. */
 const fresh = loadCatalog();
+/* The quick copy fills the page first, then the Sheet's live answer above replaces it */
+const first = window.quickCatalog.then(c => { if (c && !catalogText) applyCatalog(c); return catalogText ? null : fresh; });
 fresh.then(() => { catalogDone = true; if (!catalogText) renderHero(); offerSoon(); });
-Promise.race([catalogText || !STORE.endpoint ? document.fonts?.ready : fresh, new Promise(r => setTimeout(r, catalogText || !STORE.endpoint ? 600 : 6000))])
+Promise.race([catalogText || !STORE.endpoint ? document.fonts?.ready : first, new Promise(r => setTimeout(r, catalogText || !STORE.endpoint ? 600 : 6000))])
   .then(() => { ready = true; renderFlash(); renderList(); renderPdp(); });
 route();
 </script>
