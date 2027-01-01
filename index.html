@@ -1191,7 +1191,7 @@ BUNDLE.off = true;
 const arCount = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
 const TEXT = {
   ar: {
-    pageTitle: 'ممزستور | متجر الأمهات والأطفال', skip: 'انتقلي إلى المحتوى', waFoot: 'واتساب', waAsk: 'اسألينا على واتساب', waHello: 'السلام عليكم، عندي سؤال', waAbout: 'السلام عليكم، عندي سؤال عن:', 
+    pageTitle: 'ممزستور | متجر الأمهات والأطفال', skip: 'انتقلي إلى المحتوى', waFoot: 'واتساب', waAsk: 'اسألينا على واتساب', 
     topShip: () => `شحن مجاني للطلبات من ${money(STORE.shipping.freeFrom)}`, topCode: () => `خصم ${STORE.promo.percent}% بكود`, help: 'المساعدة',
     search: 'بحث', searchPh: 'ابحثي عن منتج أو ماركة أو قسم', clearSearch: 'مسح البحث', seeAll: q => `عرض كل نتائج "${q}"`, inCat: 'قسم', noSuggest: q => `لا توجد نتائج لـ "${q}"`,
     wishlist: 'المفضلة', cart: 'السلة', menu: 'القائمة', departments: 'الأقسام', close: 'إغلاق',
@@ -1233,7 +1233,7 @@ const TEXT = {
       ['contact', 'كيف أتواصل معكم؟', `راسلينا على واتساب ${STORE.whatsapp} أو على ${STORE.email}`]]
   },
   en: {
-    pageTitle: 'Mumzstore | Mom & Baby Store', skip: 'Skip to content', waFoot: 'WhatsApp', waAsk: 'Ask us on WhatsApp', waHello: 'Hello, I have a question', waAbout: 'Hello, I have a question about:', 
+    pageTitle: 'Mumzstore | Mom & Baby Store', skip: 'Skip to content', waFoot: 'WhatsApp', waAsk: 'Ask us on WhatsApp', 
     topShip: () => `Free shipping from ${money(STORE.shipping.freeFrom)}`, topCode: () => `${STORE.promo.percent}% off with code`, help: 'Help',
     search: 'Search', searchPh: 'Search products, brands or categories', clearSearch: 'Clear search', seeAll: q => `See all results for "${q}"`, inCat: 'Category', noSuggest: q => `No results for "${q}"`,
     wishlist: 'Wishlist', cart: 'Cart', menu: 'Menu', departments: 'Categories', close: 'Close',
@@ -1729,8 +1729,8 @@ function renderPdp() {
 }
 /* Links that depend on the page being shown */
 function refreshLinks() {
-  /* WhatsApp opens with the product already written in the message */
-  const asked = pdpId === null ? null : findProduct(pdpId), hello = asked ? `${t('waAbout')} ${L(asked.name)}\nhttps://mumzstore.com${pageUrl(pdpId)}` : t('waHello');
+  /* WhatsApp opens with the product already written in the message, in English on both versions of the site */
+  const asked = pdpId === null ? null : findProduct(pdpId), hello = asked ? `Hello, I have a question about: ${asked.name.en || asked.name.ar}\nhttps://mumzstore.com${pageUrl(pdpId)}` : 'Hello, I have a question';
   document.querySelectorAll('[data-wa]').forEach(a => { a.href = `https://wa.me/2${STORE.whatsapp}?text=${encodeURIComponent(hello)}`; });
   document.querySelectorAll('[data-wa-ui]').forEach(el => { el.hidden = !STORE.whatsapp; });
   document.querySelectorAll('[data-lang-link]').forEach(a => { a.href = pageUrl(pdpId, otherLang()); a.hreflang = otherLang(); });
